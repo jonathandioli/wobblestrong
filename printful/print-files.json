@@ -1,0 +1,38 @@
+{
+  "_how_it_works": "Key each design by its slug from lib/products.ts. Give two versions (onDark = light ink for dark shirts, onLight = dark ink for light shirts) and the right one is used on each shirt color, on both fits. A single URL works too if one file reads on every color.",
+  "_example_dark_and_light": {
+    "front": {
+      "onDark": "/print/own-your-wobble-light-ink.png",
+      "onLight": "/print/own-your-wobble-dark-ink.png"
+    }
+  },
+  "_example_single_file": {
+    "front": "https://example.com/print/wobble-strong-front.png"
+  },
+  "_example_front_and_back": {
+    "front": {
+      "onDark": "/print/still-moving-front-light-ink.png",
+      "onLight": "/print/still-moving-front-dark-ink.png"
+    },
+    "back": {
+      "onDark": "/print/still-moving-back-light-ink.png",
+      "onLight": "/print/still-moving-back-dark-ink.png"
+    }
+  },
+  "_example_design_choices": {
+    "variants": {
+      "Wife": {
+        "front": "/print/tell-my-wife.png"
+      },
+      "Kids": {
+        "front": "/print/tell-my-kids.png"
+      }
+    }
+  },
+  "proudly-off-balance": {
+    "front": {
+      "onDark": "/print/proudly-off-balance-light-ink.png",
+      "onLight": "/print/proudly-off-balance-dark-ink.png"
+    }
+  }
+}

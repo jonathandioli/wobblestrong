@@ -1,0 +1,171 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { DEFAULT_FIT, fitOrder, fits, findShade, formatPrice, isDarkShirt, priceFor, shadesFor, sizeUpcharge, type Fit, type Product } from "@/lib/products";
+import { CLAIM_DAYS } from "@/lib/site";
+import { donationFor, formatMoney, SWAP_HANDLING, SWAP_KEEP_DONATION, SWAP_WINDOW_DAYS } from "@/lib/donation";
+import { CrownMark } from "./Crown";
+import { useCart } from "./CartProvider";
+import { Tee } from "./Tee";
+
+function firstShade(product: Product, fit: Fit) {
+  const list = shadesFor(product, fit);
+  return (fit === DEFAULT_FIT && list.find((s) => s.code === product.shade)) || list[0];
+}
+
+export function ProductBuy({ product }: { product: Product }) {
+  const { add } = useCart();
+  const [fit, setFit] = useState<Fit>(DEFAULT_FIT);
+  const [shade, setShade] = useState(firstShade(product, DEFAULT_FIT).code);
+  const [size, setSize] = useState<string>("L");
+  const [variant, setVariant] = useState<string | undefined>(product.variants?.options[0]);
+  const [side, setSide] = useState<"front" | "back">("front");
+
+  const fitInfo = fits[fit];
+  const shades = shadesFor(product, fit);
+  const current = findShade(shade)!.shade;
+  const stageBg = isDarkShirt(current.hex) ? "var(--paper-2)" : "var(--paper-3)";
+  const price = priceFor(product, fit, size);
+  const donation = donationFor(product, fit, size);
+
+  function chooseFit(next: Fit) {
+    if (next === fit) return;
+    // Keep the same spot in the palette (black stays black, light stays light).
+    const idx = shades.findIndex((s) => s.code === shade);
+    const nextShades = shadesFor(product, next);
+    setShade((nextShades[idx] ?? nextShades[0]).code);
+    if (!fits[next].sizes.includes(size)) setSize(fits[next].sizes[0]);
+    setFit(next);
+  }
+
+  return (
+    <div className="pdp">
+      <div className="pdp-gallery">
+        <div className="pdp-stage" style={{ background: stageBg }}>
+          <Tee slug={product.slug} shade={shade} side={side} variant={variant} className="pdp-tee" label={`${product.name}, ${fitInfo.name}, ${current.name}, ${side}`} />
+          {product.hasBack && (
+            <div className="side-toggle" role="group" aria-label="Shirt side">
+              {(["front", "back"] as const).map((s) => (
+                <button key={s} aria-pressed={side === s} onClick={() => setSide(s)}>
+                  {s === "front" ? "Front" : "Back"}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {product.hasBack && (
+          <div className="pdp-sides">
+            {(["front", "back"] as const).map((s) => (
+              <button key={s} className="pdp-side" aria-pressed={side === s} onClick={() => setSide(s)} aria-label={`Show ${s}`}>
+                <Tee slug={product.slug} shade={shade} side={s} variant={variant} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div>
+        <h1>{product.name}</h1>
+        <p className="pdp-blurb">{product.blurb}</p>
+        <div className="pdp-price">{formatPrice(price)}</div>
+
+        <div className="opt">
+          <div className="opt-label">Fit</div>
+          <div className="fit-cards">
+            {fitOrder.map((f) => (
+              <button key={f} className="fit-card" aria-pressed={fit === f} onClick={() => chooseFit(f)}>
+                <span className="fit-name">
+                  {fits[f].name}
+                  {fits[f].premium > 0 && <span className="fit-extra">+${fits[f].premium}</span>}
+                </span>
+                <span className="fit-short">{fits[f].short}</span>
+                <span className="fit-blank">{fits[f].blank}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="opt">
+          <div className="opt-label">Color <span>{current.name}</span></div>
+          <div className="swatches">
+            {shades.map((s) => (
+              <button
+                key={s.code}
+                className="swatch"
+                style={{ background: s.hex }}
+                aria-pressed={shade === s.code}
+                aria-label={s.name}
+                title={s.name}
+                onClick={() => setShade(s.code)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {product.variants && (
+          <div className="opt">
+            <div className="opt-label">{product.variants.label}</div>
+            <div className="chips">
+              {product.variants.options.map((o) => (
+                <button key={o} className="chip" aria-pressed={variant === o} onClick={() => setVariant(o)}>{o}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="opt">
+          <div className="opt-label">Size <span>{fit === "dadbod" ? "Relaxed, roomier cut" : "Modern unisex fit"}</span></div>
+          <div className="chips">
+            {fitInfo.sizes.map((s) => (
+              <button key={s} className="chip" aria-pressed={size === s} onClick={() => setSize(s)}>
+                {s}
+                {sizeUpcharge[s] ? <small className="chip-extra">+${sizeUpcharge[s]}</small> : null}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="pdp-buy">
+          <button className="btn btn-dark" onClick={() => add({ slug: product.slug, shade, size, variant, qty: 1 })}>
+            Add to bag · {formatPrice(price)}
+          </button>
+        </div>
+        <div className="give-note">
+          <CrownMark size={28} color="var(--gold-2)" />
+          <span>
+            This shirt sends <strong className="give-amount">{formatMoney(donation)}</strong> to rare disease research.
+            <span className="give-how">That&apos;s 25% of its profit, after the shirt, printing and card fees.</span>
+          </span>
+        </div>
+
+        <div className="story-box">
+          <h2 className="story-head">The story behind it</h2>
+          <p>{product.story}</p>
+          {product.chapter && <div className="chapter">From Still Moving, chapter “{product.chapter}”</div>}
+        </div>
+
+        <div className="details">
+          <details open>
+            <summary>{fitInfo.name}: {fitInfo.blank}</summary>
+            <ul>
+              {fitInfo.specs.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+              <li>XS–XL are the same price. 2XL and up cost a bit more to make</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Shipping &amp; returns</summary>
+            <ul>
+              <li>Printed to order, usually ships in 3–7 business days</li>
+              <li>Misprint or damaged? Send us a photo within {CLAIM_DAYS} days and we&apos;ll replace it free</li>
+              <li>Wrong size? <Link href="/exchange">Swap it</Link> within {SWAP_WINDOW_DAYS} days, for {formatMoney(SWAP_KEEP_DONATION)}, or {formatMoney(SWAP_HANDLING)} if the donation covers it</li>
+              <li><Link href="/shipping">Full shipping &amp; returns policy</Link></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  );
+}
