@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   title: { default: "WobbleStrong: Own Your Wobble", template: "%s | WobbleStrong" },
   description:
     "Shirts for anyone who has ever stumbled. Which is everybody. From the memoir Still Moving. 25% of profits fund rare disease research.",
+  // Pre-launch: keep search engines out. Remove at launch.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
