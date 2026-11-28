@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CrownAt } from "@/components/Crown";
 import { Logo } from "@/components/Logo";
 import { ProductCard } from "@/components/ProductCard";
 import { Signup } from "@/components/Signup";
@@ -39,7 +40,7 @@ export default function Home() {
               <text fill="var(--ink)" style={{ fontFamily: "var(--font-sans)", fontWeight: 800, fontSize: 17 }}>
                 <textPath href="#badge-circle" textLength="482" lengthAdjust="spacing">PROUDLY ✦ OFF BALANCE ✦ PROUDLY ✦ OFF BALANCE ✦</textPath>
               </text>
-              <g transform="translate(62 60) scale(.76)" fill="none" stroke="var(--ink)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 78 L14 38 L35 56 L51 26 L66 55 L88 36 L83 78" /><path d="M13 90 C 36 78, 66 78, 92 86" /></g>
+              <CrownAt x={58} y={58} size={84} color="var(--ink)" />
             </svg>
           </div>
         </div>
