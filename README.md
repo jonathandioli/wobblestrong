@@ -17,7 +17,7 @@ Every design comes in two fits. Shoppers pick one on the product page.
 
 | Fit | Blank | Price | Sizes | Colors |
 | --- | --- | --- | --- | --- |
-| Athletic fit (default) | Bella+Canvas 3001CVC, heather blend | base price | XS–4XL | 8 heathers |
+| Athletic fit (default) | Bella+Canvas 3001 (heather colors only; Printful catalog 71) | base price | XS–4XL | 8 heathers |
 | Dad bod fit | Comfort Colors 1717, heavyweight, garment-dyed | base + $4 | S–4XL | 8 colors |
 
 2XL and up cost +$2/+$4/+$6, the same as Printful's upcharge. Shirt colors don't need to match the brand. Each design has a light-ink and a dark-ink version, and the site and Printful pick one based on how dark the shirt is. Duct Tape Mom is only sold on dark shirts, because silver tape disappears on light ones.
@@ -100,7 +100,7 @@ Never change a product's `code` once orders exist. It's part of every SKU.
 
 ## Still placeholder
 
-- Prices ($30 athletic, $34 dad bod) and shipping ($5.99, free over $75). Printful charges about $11.92 for a 3001CVC and $15.60 for a 1717 (XS–XL, before printing), so check margins once you have real print costs.
+- Prices ($30 athletic, $34 dad bod) and shipping ($5.99, free over $75). Printful charges about $11.92 for a 3001 and $15.60 for a 1717 (XS–XL, before printing), so check margins once you have real print costs.
 - Fit and fabric copy (`fits` in `lib/products.ts`) and shipping copy (`components/ProductBuy.tsx`).
 - Email signup (`components/Signup.tsx`).
 - Footer help links (shipping, size guide, contact).
