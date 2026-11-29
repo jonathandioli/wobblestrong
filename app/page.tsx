@@ -5,7 +5,7 @@ import { Logo } from "@/components/Logo";
 import { ProductCard } from "@/components/ProductCard";
 import { Signup } from "@/components/Signup";
 import { Tee } from "@/components/Tee";
-import { getProduct, products } from "@/lib/products";
+import { getProduct, listed } from "@/lib/products";
 
 const featured = ["own-your-wobble", "still-moving", "hi-hungry", "not-drunk", "a-parent", "proudly-off-balance", "duct-tape-mom", "zero-days"]
   .map((s) => getProduct(s)!)
@@ -84,7 +84,7 @@ export default function Home() {
         <div className="wrap">
           <div className="section-head">
             <h2>Fan favorites (probably)</h2>
-            <Link href="/shop" className="btn btn-ghost">See all {products.length}</Link>
+            <Link href="/shop" className="btn btn-ghost">See all {listed.length}</Link>
           </div>
           <div className="grid">
             {featured.map((p) => (

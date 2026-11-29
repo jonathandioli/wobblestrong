@@ -43,5 +43,11 @@
       "onDark": "/print/wobble-strong-light-ink.png",
       "onLight": "/print/wobble-strong-dark-ink.png"
     }
+  },
+  "big-nick-energy": {
+    "front": {
+      "onDark": "/print/big-nick-energy-light-ink.png",
+      "onLight": "/print/big-nick-energy-dark-ink.png"
+    }
   }
 }

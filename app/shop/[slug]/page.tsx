@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ProductBuy } from "@/components/ProductBuy";
 import { ProductCard } from "@/components/ProductCard";
 import { ShopNav } from "@/components/ShopNav";
-import { getCollection, getProduct, products } from "@/lib/products";
+import { getCollection, getProduct, listed, products } from "@/lib/products";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -12,14 +12,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = getProduct((await params).slug);
-  return p ? { title: p.name, description: `${p.blurb} ${p.story}`.slice(0, 160) } : {};
+  return p ? { title: p.name, description: `${p.blurb} ${p.story}`.slice(0, 160), ...(p.hidden && { robots: { index: false } }) } : {};
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
   const col = getCollection(product.collection);
-  const related = products.filter((p) => p.collection === product.collection && p.slug !== product.slug).slice(0, 4);
+  const related = listed.filter((p) => p.collection === product.collection && p.slug !== product.slug).slice(0, 4);
 
   return (
     <div className="wrap">

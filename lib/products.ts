@@ -212,7 +212,7 @@ export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod", "hoodie", "kids"
 
 /** Blanks a product is sold on: kids tees only for designs marked kids. */
 export function fitsFor(p: Product): Fit[] {
-  return fitOrder.filter((f) => fits[f].style !== "kids" || p.kids);
+  return fitOrder.filter((f) => (fits[f].style !== "kids" || p.kids) && (!p.onlyFits || p.onlyFits.includes(f)));
 }
 export const DEFAULT_FIT: Fit = "athletic";
 
@@ -261,6 +261,10 @@ export type Product = {
   darkShirtsOnly?: boolean;
   /** Also sold as a kids tee. */
   kids?: boolean;
+  /** Kept off the shop and home page; only reachable by its URL (e.g. a test product). */
+  hidden?: boolean;
+  /** Limit the blanks it's sold on. */
+  onlyFits?: Fit[];
   hasBack?: boolean;
   /** Optional design choice, e.g. "wife" vs "kids". */
   variants?: { label: string; options: string[] };
@@ -275,6 +279,19 @@ export type Product = {
 const TEE = 30;
 
 export const products: Product[] = [
+  // ---- Hidden test product, for placing a real test order ----
+  {
+    slug: "big-nick-energy",
+    code: "BN01",
+    name: "Big Nick Energy",
+    collection: "dad-jokes",
+    price: TEE,
+    shade: "ATH",
+    hidden: true,
+    onlyFits: ["athletic"],
+    blurb: "Test product. Not in the shop.",
+    story: "A hidden shirt for testing real orders from checkout to Printful. Only reachable by its link.",
+  },
   // ---- WobbleStrong ----
   {
     slug: "wobble-strong",
@@ -483,6 +500,9 @@ export const products: Product[] = [
     story: "Not the best. Not the worst. Consistently, reliably, aggressively okay.",
   },
 ];
+
+/** Products shown in the shop (hidden ones left out). */
+export const listed = products.filter((p) => !p.hidden);
 
 export function getProduct(slug: string) {
   return products.find((p) => p.slug === slug);

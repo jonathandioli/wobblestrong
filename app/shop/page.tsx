@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProductCard } from "@/components/ProductCard";
 import { ShopNav } from "@/components/ShopNav";
-import { collections, products, type CollectionId } from "@/lib/products";
+import { collections, listed, type CollectionId } from "@/lib/products";
 
 export const metadata: Metadata = { title: "Shop" };
 
@@ -22,7 +22,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ c
           <h2>{col.name}</h2>
           <p className="muted">{col.tagline}</p>
           <div className="grid">
-            {products.filter((p) => p.collection === col.id).map((p) => (
+            {listed.filter((p) => p.collection === col.id).map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}
           </div>

@@ -54,6 +54,11 @@ export const frontDesigns: Record<string, DesignFn> = {
     <image href={dark ? "/designs/wobble-strong-light-ink.svg" : "/designs/wobble-strong-dark-ink.svg"} x={0} y={60} width={300} height={236} />
   ),
 
+  // Hidden test product (real artwork).
+  "big-nick-energy": ({ dark }) => (
+    <image href={dark ? "/designs/big-nick-energy-light-ink.svg" : "/designs/big-nick-energy-dark-ink.svg"} x={0} y={2} width={300} height={378} />
+  ),
+
   "own-your-wobble": ({ ink, accent }) => (
     <>
       <CrownAt x={112} y={40} size={76} color={accent} />
