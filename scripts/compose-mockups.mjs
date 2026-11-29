@@ -2,8 +2,10 @@
 //
 //   node scripts/compose-mockups.mjs
 //
-// mockups/  transparent PNGs from Printful, named <product-slug>-<color>.png,
+// mockups/  transparent PNGs from Printful, named <product-slug>[-<fit>]-<color>.png,
 //           e.g. duct-tape-mom-black-heather.png (the flat-lay: goes on every scene).
+//           Athletic needs no fit; others say it: duct-tape-mom-fitted-black-ghost.png.
+//           scripts/printful-mockups.mts downloads these with the right names.
 //           Add -ghost or -back for those views (studio backdrop only):
 //           duct-tape-mom-black-heather-ghost.png, still-moving-black-heather-back.png
 // scenes/   square backgrounds with an empty center, named like dock.png
@@ -16,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { fits } from "../lib/products.ts";
 
 const require = createRequire(import.meta.url);
 const sharp = require("../node_modules/sharp/dist/index.cjs");
@@ -142,14 +145,20 @@ async function compose(shirtFile, sceneFile, look) {
   return name;
 }
 
-// Products and colors, read from lib/products.ts so mockup names can be matched
-// to what the site sells: <product-slug>-<color-name>.png, e.g.
-// duct-tape-mom-black-heather.png. Anything that doesn't match (like a color we
-// don't sell) is still composed into mockups/composed/ but left off the site.
+// Products and colors from lib/products.ts, so mockup names can be matched to
+// what the site sells: <product-slug>[-<fit>]-<color-name>.png. The same color
+// name can exist in several fits (Black, Heather Navy), so colors are looked up
+// per fit; no fit in the name means athletic. Anything that doesn't match (like
+// a color we don't sell) is still composed into mockups/composed/ but left off the site.
 const catalog = fs.readFileSync(path.join(root, "lib/products.ts"), "utf8");
 const slugs = [...catalog.matchAll(/slug: "([^"]+)"/g)].map((m) => m[1]).sort((a, b) => b.length - a.length);
 const toSlug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const colors = new Map([...catalog.matchAll(/code: "([A-Z]{3})", name: "([^"]+)"/g)].map((m) => [toSlug(m[2]), m[1]]));
+// "fitted" -> fitted's colors, "relaxed" or "dadbod" -> relaxed's, and so on.
+const fitColors = new Map();
+for (const fit of Object.values(fits)) {
+  const colors = new Map(fit.shades.map((s) => [toSlug(s.name), s.code]));
+  for (const alias of new Set([fit.id, toSlug(fit.name)])) fitColors.set(alias, colors);
+}
 
 // The view a mockup shows, from its name: flat (no suffix), ghost or back.
 const viewOf = (shirtFile) => path.parse(shirtFile).name.match(/-(ghost|back)$/)?.[1] ?? "flat";
@@ -157,7 +166,10 @@ const viewOf = (shirtFile) => path.parse(shirtFile).name.match(/-(ghost|back)$/)
 function match(shirtFile) {
   const base = path.parse(shirtFile).name.replace(/-(ghost|back)$/, "");
   const slug = slugs.find((s) => base.startsWith(s + "-"));
-  const shade = slug && colors.get(base.slice(slug.length + 1));
+  if (!slug) return null;
+  const rest = base.slice(slug.length + 1);
+  const fit = [...fitColors.keys()].find((f) => rest.startsWith(f + "-"));
+  const shade = fit ? fitColors.get(fit).get(rest.slice(fit.length + 1)) : fitColors.get("athletic").get(rest);
   return slug && shade ? { slug, shade } : null;
 }
 

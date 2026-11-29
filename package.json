@@ -7,7 +7,8 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "printful:sync": "node --env-file-if-exists=.env.local scripts/printful-sync.mts"
+    "printful:sync": "node --env-file-if-exists=.env.local scripts/printful-sync.mts",
+    "printful:mockups": "node --env-file-if-exists=.env.local scripts/printful-mockups.mts"
   },
   "dependencies": {
     "next": "^16.4.6",
