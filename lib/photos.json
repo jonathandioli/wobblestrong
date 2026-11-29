@@ -145,5 +145,179 @@
       "dock",
       "studio"
     ]
+  },
+  "wobble-strong": {
+    "BKH": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "DGH": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WAH": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WBK": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WDG": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WFG": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WDT": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WMV": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WNV": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "WST": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HDT": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HDS": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HFR": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HMV": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HNV": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HBK": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HCG": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HCH": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HNB": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "HWH": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "KAH": [
+      "dock",
+      "studio"
+    ],
+    "KBK": [
+      "dock",
+      "studio"
+    ],
+    "KDG": [
+      "dock",
+      "studio"
+    ],
+    "KCB": [
+      "dock",
+      "studio"
+    ],
+    "KDS": [
+      "dock",
+      "studio"
+    ],
+    "KFR": [
+      "dock",
+      "studio"
+    ],
+    "KNV": [
+      "dock",
+      "studio"
+    ],
+    "KPK": [
+      "dock",
+      "studio"
+    ],
+    "CBK": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CBJ": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CBR": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CBT": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CIV": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CMS": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CPP": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CTN": [
+      "ghost",
+      "dock",
+      "studio"
+    ]
   }
 }
