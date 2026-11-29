@@ -154,6 +154,7 @@ export const jokes: Joke[] = [
   { setup: "What do you call a guy lying on your doorstep?", punchline: "Matt." },
   { setup: "Why did the coffee taste like dirt?", punchline: "It was ground this morning." },
   { setup: "What do you call it when a dad trips over nothing?", punchline: "A dad-venture." },
+  { setup: "What do French kids say on their way down the slide?", punchline: "Yes." },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
