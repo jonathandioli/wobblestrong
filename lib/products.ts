@@ -20,10 +20,10 @@ export const collections: Collection[] = [
 // shirt is. Names, hex values, sizes and costs come from Printful's catalog.
 // ---------------------------------------------------------------------------
 
-export type Fit = "athletic" | "dadbod";
+export type Fit = "athletic" | "fitted" | "dadbod";
 
 export type Shade = {
-  /** 3-letter code used in SKUs. Unique across both fits. Never change once sold. */
+  /** 3-letter code used in SKUs. Unique across all fits. Never change once sold. */
   code: string;
   name: string;
   /** Exact Printful color name */
@@ -75,6 +75,33 @@ export const fits: Record<Fit, FitInfo> = {
       { code: "ATH", name: "Athletic Heather", printful: "Athletic Heather", hex: "#cececc" },
     ],
   },
+  fitted: {
+    id: "fitted",
+    code: "F",
+    name: "Fitted",
+    blank: "Bella+Canvas 6400",
+    catalogProductId: 360,
+    premium: 2,
+    baseCost: 13.96,
+    sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
+    short: "Women's cut, shaped through the body",
+    specs: [
+      "Bella+Canvas 6400: soft, lightweight cotton (heather colors are a cotton-poly blend)",
+      "Women's cut: shaped through the body, a little longer, easy in the sleeve",
+      "Runs smaller than unisex, so size up for a looser fit",
+    ],
+    // Lined up with the athletic palette, so switching fits keeps a close color.
+    shades: [
+      { code: "WBK", name: "Black", printful: "Black", hex: "#171717" },
+      { code: "WDG", name: "Dark Grey Heather", printful: "Dark Grey Heather", hex: "#323232" },
+      { code: "WNV", name: "Heather Navy", printful: "Heather Navy", hex: "#545361" },
+      { code: "WFG", name: "Forest Green", printful: "Forest Green", hex: "#243f2f" },
+      { code: "WDT", name: "Heather Deep Teal", printful: "Heather Deep Teal", hex: "#4a7486" },
+      { code: "WMV", name: "Heather Mauve", printful: "Heather Mauve", hex: "#b97b7e" },
+      { code: "WST", name: "Heather Stone", printful: "Heather Stone", hex: "#c6b7a7" },
+      { code: "WAH", name: "Athletic Heather", printful: "Athletic Heather", hex: "#b7b7b7" },
+    ],
+  },
   dadbod: {
     id: "dadbod",
     code: "D",
@@ -103,13 +130,13 @@ export const fits: Record<Fit, FitInfo> = {
   },
 };
 
-export const fitOrder: Fit[] = ["athletic", "dadbod"];
+export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod"];
 export const DEFAULT_FIT: Fit = "athletic";
 
 /** Printful's charge for adding a back print. */
 export const BACK_PRINT_COST = 5.95;
 
-/** Extra charge per size, matching Printful's own upcharge on both blanks. */
+/** Extra charge per size, matching Printful's own upcharge on every blank. */
 export const sizeUpcharge: Record<string, number> = { "2XL": 2, "3XL": 4, "4XL": 6 };
 
 /** True when a shirt is dark enough to need the light-ink version of a design. */

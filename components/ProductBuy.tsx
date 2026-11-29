@@ -159,7 +159,7 @@ export function ProductBuy({ product }: { product: Product }) {
         )}
 
         <div className="opt">
-          <div className="opt-label">Size <span>{fit === "dadbod" ? "Relaxed, roomier cut" : "Modern unisex fit"}</span></div>
+          <div className="opt-label">Size <span>{fit === "dadbod" ? "Relaxed, roomier cut" : fit === "fitted" ? "Women's sizing, runs small" : "Modern unisex fit"}</span></div>
           <div className="chips">
             {fitInfo.sizes.map((s) => (
               <button key={s} className="chip" aria-pressed={size === s} onClick={() => setSize(s)}>
