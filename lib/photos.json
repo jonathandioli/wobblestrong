@@ -1,1 +1,24 @@
-{}
+{
+  "duct-tape-mom": {
+    "BKH": [
+      "studio",
+      "dock"
+    ],
+    "DGH": [
+      "studio",
+      "dock"
+    ],
+    "HDT": [
+      "studio",
+      "dock"
+    ],
+    "HFR": [
+      "studio",
+      "dock"
+    ],
+    "HNV": [
+      "studio",
+      "dock"
+    ]
+  }
+}

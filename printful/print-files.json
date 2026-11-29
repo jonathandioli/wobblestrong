@@ -34,5 +34,8 @@
       "onDark": "/print/proudly-off-balance-light-ink.png",
       "onLight": "/print/proudly-off-balance-dark-ink.png"
     }
+  },
+  "duct-tape-mom": {
+    "front": "/print/duct-tape-mom.png"
   }
 }
