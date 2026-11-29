@@ -5,11 +5,11 @@ export const CONTACT_EMAIL = "hello@wobblestrong.com";
 export const CLAIM_DAYS = 30;
 
 /**
- * Where the QR code on the mug points. It's printed on every mug, so it has to
- * work for years: switch this to a domain you own before the mug goes on sale,
- * then re-run `npm run mug:wrap` and the Printful sync.
+ * Where the QR code on the mug points. It's printed on every mug and has to
+ * work for years, so it's on our own domain. If it ever changes, re-run
+ * `npm run mug:wrap` and the Printful sync (and keep the old URL redirecting).
  */
-export const JOKE_URL = "https://wobblestrong.vercel.app/joke";
+export const JOKE_URL = "https://wobblestrong.com/joke";
 
 /** The daily dad joke mug. */
 export const MUG_SLUG = "daily-dad-joke-mug";
