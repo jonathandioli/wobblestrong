@@ -51,13 +51,13 @@ export const fits: Record<Fit, FitInfo> = {
   athletic: {
     id: "athletic",
     code: "A",
-    name: "Athletic fit",
+    name: "Athletic",
     blank: "Bella+Canvas 3001",
     catalogProductId: 71,
     premium: 0,
     baseCost: 11.92,
     sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
-    short: "Soft heather blend, modern fit",
+    short: "Soft heather blend, modern cut",
     specs: [
       "Bella+Canvas 3001 in heather colors: soft, lightweight cotton-poly blend (4.2 oz)",
       "Modern unisex fit with a little stretch",
@@ -78,16 +78,16 @@ export const fits: Record<Fit, FitInfo> = {
   dadbod: {
     id: "dadbod",
     code: "D",
-    name: "Relaxed fit",
+    name: "Relaxed",
     blank: "Comfort Colors 1717",
     catalogProductId: 586,
     premium: 4,
     baseCost: 15.6,
     sizes: ["S", "M", "L", "XL", "2XL", "3XL", "4XL"],
-    short: "Heavyweight and roomy. Made for the dad bod",
+    short: "Heavyweight and roomy. Dad bod approved, made for every body",
     specs: [
       "Comfort Colors 1717: heavyweight 100% ring-spun cotton (6.1 oz)",
-      "Relaxed, roomier cut with space for the dad bod",
+      "Relaxed, roomier cut for every body, dad bods included",
       "Garment-dyed, so it looks and feels broken-in from day one",
     ],
     shades: [

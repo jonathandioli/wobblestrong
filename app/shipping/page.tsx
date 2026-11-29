@@ -68,7 +68,7 @@ export default function Shipping() {
           <p>
             <Link href="/exchange">Start a size swap</Link>. You&apos;ll need your email and order number. Not sure about
             sizing? <strong>Athletic fit</strong> is a modern, trimmer cut. <strong>Relaxed fit</strong> is roomier and
-            heavier, made for the dad bod.
+            heavier, for every body (dad bods included).
           </p>
 
           <h2>Double-check your address</h2>
