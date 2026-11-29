@@ -104,7 +104,7 @@ async function main() {
         ...(isMug
           ? style === "sides"
             ? { option_groups: ["Default"], options: ["Handle on Left", "Handle on Right"] }
-            : { option_groups: ["Lifestyle"] }
+            : { option_groups: ["Lifestyle", "Lifestyle 2", "Lifestyle 3"] }
           : { option_groups: [style === "ghost" ? "Ghost" : "Flat"], options: back ? ["Front", "Back"] : ["Front"] }),
         files: taskFiles,
       }),
@@ -149,13 +149,15 @@ async function saveMugPhotos(task: Task, list: { shade: Shade; variant: number }
   const manifestFile = "lib/photos-mugs.json";
   const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as Record<string, Record<string, string[]>>;
   for (const { shade, variant } of list) {
+    // The main mockup is the first view asked for (handle on right, or the
+    // first lifestyle shot); only the extras say which view they are.
     const views = task.mockups!.filter((m) => m.variant_ids.includes(variant)).flatMap((m) => [
-      { option: m.placement === "default" ? "" : m.placement, url: m.mockup_url },
+      { option: style === "sides" ? "Handle on Right" : "", url: m.mockup_url },
       ...(m.extra ?? []).map((e) => ({ option: e.option, url: e.url })),
     ]);
     const seen = new Set<string>();
-    for (const v of views) {
-      const scene = style === "sides" ? toSlug(v.option || "front") : `lifestyle-${toSlug(v.option || "1")}`;
+    for (const [i, v] of views.entries()) {
+      const scene = style === "sides" ? toSlug(v.option) : `lifestyle-${i + 1}`;
       if (seen.has(scene) || (style === "sides" && !scene.startsWith("handle"))) continue;
       seen.add(scene);
       const raw = Buffer.from(await (await fetch(v.url)).arrayBuffer());
@@ -167,8 +169,8 @@ async function saveMugPhotos(task: Task, list: { shade: Shade; variant: number }
       if (!scenes.includes(scene)) scenes.push(scene);
       console.log(`  saved ${dir}/${scene}.jpg`);
     }
-    // Logo side first, then the joke side, then lifestyle shots.
-    const rank = (s: string) => (s === "handle-right" ? 0 : s === "handle-left" ? 1 : 2);
+    // QR code side first (handle on right), then the logo side, then lifestyle shots.
+    const rank = (s: string) => (s === "handle-on-right" ? 0 : s === "handle-on-left" ? 1 : 2);
     manifest[product!.slug][shade.code].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   }
   fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");

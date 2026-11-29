@@ -16,8 +16,9 @@ function photoLabel(scene: string) {
   if (scene.startsWith("studio")) return "front";
   if (scene === "ghost") return "front, as worn";
   if (scene === "back") return "back";
-  if (scene === "handle-left") return "joke side";
-  if (scene === "handle-right") return "logo side";
+  if (scene === "handle-on-left") return "logo side";
+  if (scene === "handle-on-right") return "QR code side";
+  if (scene.startsWith("lifestyle")) return "in use";
   return `${scene} photo`;
 }
 

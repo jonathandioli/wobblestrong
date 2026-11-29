@@ -5,8 +5,8 @@
 //   npm run mug:wrap
 //
 // Left of center: the WobbleStrong logo. Right of center: the QR code that
-// opens today's joke (JOKE_URL in lib/site.ts). With the handle on the right,
-// a right-handed drinker sees the logo; the joke side faces them on the left.
+// opens today's joke (JOKE_URL in lib/site.ts). Held in the right hand, the
+// drinker sees the logo and everyone across the table sees the QR code.
 // Re-run this whenever JOKE_URL changes, then deploy and re-run the sync.
 
 import { createRequire } from "node:module";
