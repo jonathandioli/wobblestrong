@@ -371,6 +371,7 @@ export const products: Product[] = [
     collection: "still-moving",
     price: TEE,
     shade: "BKH",
+    kids: true,
     darkShirtsOnly: true,
     blurb: "The first WobbleStrong shirt, 15 years early.",
     story:
