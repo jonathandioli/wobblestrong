@@ -103,19 +103,10 @@ export const frontDesigns: Record<string, DesignFn> = {
     </>
   ),
 
-  "duct-tape-mom": ({ bg }) => {
-    const tape = "#b9bcc1";
-    const heart = "M150 330 C 40 252, 18 172, 58 122 C 92 80, 138 92, 150 132 C 162 92, 208 80, 242 122 C 282 172, 260 252, 150 330 Z";
-    return (
-      <>
-        <path d={heart} fill="none" stroke={tape} strokeWidth={24} strokeLinejoin="round" />
-        <path d={heart} fill="none" stroke={bg} strokeWidth={26} strokeDasharray="4 70 3 52 5 90" />
-        <T y={232} size={74} fill={tape} style={sans} spacing={2}>MOM</T>
-        <rect x="88" y="190" width="124" height="3" fill={bg} opacity={0.7} />
-        <rect x="88" y="212" width="124" height="2" fill={bg} opacity={0.5} />
-      </>
-    );
-  },
+  // The real artwork (photographed duct tape), same file as the print. Dark shirts only.
+  "duct-tape-mom": () => (
+    <image href="/designs/duct-tape-mom.webp" x={10} y={59} width={280} height={262} preserveAspectRatio="xMidYMid meet" />
+  ),
 
   "eat-an-elephant": ({ ink, accent }) => (
     <>
