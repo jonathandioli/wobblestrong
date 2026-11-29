@@ -52,6 +52,8 @@ export type FitInfo = {
   print?: { topInches?: number; widthShare?: number };
   /** Shown next to "Size" on the product page. */
   sizeNote: string;
+  /** Small line under each size button, e.g. kids' ages. */
+  sizeHints?: Record<string, string>;
   /** What Printful charges us for the shirt with a front print, XS–XL (2XL+ adds sizeUpcharge). */
   baseCost: number;
   sizes: readonly string[];
@@ -185,7 +187,8 @@ export const fits: Record<Fit, FitInfo> = {
     // Smaller shirts: art a bit narrower and higher.
     print: { topInches: 2, widthShare: 0.8 },
     sizes: ["S", "M", "L", "XL"],
-    sizeNote: "Youth sizes: S 6–8, M 10–12, L 14–16, XL 18–20",
+    sizeNote: "Youth sizes, by age",
+    sizeHints: { S: "6–8", M: "10–12", L: "14–16", XL: "18–20" },
     short: "Youth version of the athletic tee",
     specs: [
       "Bella+Canvas 3001Y: the same soft cotton blend as the athletic tee, in kids' sizes",

@@ -196,9 +196,19 @@ export function ProductBuy({ product }: { product: Product }) {
           <div className="opt-label">Size <span>{fitInfo.sizeNote}</span></div>
           <div className="chips">
             {fitInfo.sizes.map((s) => (
-              <button key={s} className="chip" aria-pressed={size === s} onClick={() => setSize(s)}>
+              <button
+                key={s}
+                className="chip"
+                aria-pressed={size === s}
+                onClick={() => setSize(s)}
+                aria-label={fitInfo.sizeHints?.[s] ? `${s}, ages ${fitInfo.sizeHints[s]}` : undefined}
+              >
                 {s}
-                {sizeUpcharge[s] ? <small className="chip-extra">+${sizeUpcharge[s]}</small> : null}
+                {fitInfo.sizeHints?.[s] ? (
+                  <small className="chip-extra">{fitInfo.sizeHints[s]}</small>
+                ) : sizeUpcharge[s] ? (
+                  <small className="chip-extra">+${sizeUpcharge[s]}</small>
+                ) : null}
               </button>
             ))}
           </div>
