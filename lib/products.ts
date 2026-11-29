@@ -20,7 +20,14 @@ export const collections: Collection[] = [
 // shirt is. Names, hex values, sizes and costs come from Printful's catalog.
 // ---------------------------------------------------------------------------
 
-export type Fit = "athletic" | "fitted" | "dadbod";
+export type Fit = "athletic" | "fitted" | "dadbod" | "hoodie";
+
+/** What kind of garment a blank is. The product page picks a style first, then a fit (tees only). */
+export type Style = "tee" | "hoodie";
+export const styles: { id: Style; name: string }[] = [
+  { id: "tee", name: "T-shirt" },
+  { id: "hoodie", name: "Hoodie" },
+];
 
 export type Shade = {
   /** 3-letter code used in SKUs. Unique across all fits. Never change once sold. */
@@ -33,6 +40,7 @@ export type Shade = {
 
 export type FitInfo = {
   id: Fit;
+  style: Style;
   code: string;
   name: string;
   blank: string;
@@ -50,6 +58,7 @@ export type FitInfo = {
 export const fits: Record<Fit, FitInfo> = {
   athletic: {
     id: "athletic",
+    style: "tee",
     code: "A",
     name: "Athletic",
     blank: "Bella+Canvas 3001",
@@ -77,6 +86,7 @@ export const fits: Record<Fit, FitInfo> = {
   },
   fitted: {
     id: "fitted",
+    style: "tee",
     code: "F",
     name: "Fitted",
     blank: "Bella+Canvas 6400",
@@ -104,6 +114,7 @@ export const fits: Record<Fit, FitInfo> = {
   },
   dadbod: {
     id: "dadbod",
+    style: "tee",
     code: "D",
     name: "Relaxed",
     blank: "Comfort Colors 1717",
@@ -128,9 +139,34 @@ export const fits: Record<Fit, FitInfo> = {
       { code: "CBT", name: "Butter", printful: "Butter", hex: "#ffe09e" },
     ],
   },
+  hoodie: {
+    id: "hoodie",
+    style: "hoodie",
+    code: "H",
+    name: "Hoodie",
+    blank: "Cotton Heritage M2580",
+    catalogProductId: 380,
+    premium: 24,
+    baseCost: 27.84,
+    sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+    short: "Premium pullover, soft brushed fleece",
+    specs: [
+      "Cotton Heritage M2580: soft cotton-poly fleece, brushed inside",
+      "Unisex fit, lined hood with drawstrings, front pouch pocket",
+      "Ribbed cuffs and waistband",
+    ],
+    // Only the colors Printful offers in every size, XS to 4XL.
+    shades: [
+      { code: "HBK", name: "Black", printful: "Black", hex: "#080808" },
+      { code: "HCH", name: "Charcoal Heather", printful: "Charcoal Heather", hex: "#463e3d" },
+      { code: "HNB", name: "Navy Blazer", printful: "Navy Blazer", hex: "#171f2c" },
+      { code: "HCG", name: "Carbon Grey", printful: "Carbon Grey", hex: "#c7c3be" },
+      { code: "HWH", name: "White", printful: "White", hex: "#ffffff" },
+    ],
+  },
 };
 
-export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod"];
+export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod", "hoodie"];
 export const DEFAULT_FIT: Fit = "athletic";
 
 /** Printful's charge for adding a back print. */

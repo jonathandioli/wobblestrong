@@ -12,20 +12,30 @@ function paletteFor(bg: string): Palette {
 const FRONT_NECK = "M145 30 Q200 80 255 30";
 const BACK_NECK = "M145 30 Q200 50 255 30";
 
-type Shape = "athletic" | "fitted" | "dadbod";
+type Shape = "athletic" | "fitted" | "dadbod" | "hoodie";
 
 // Athletic: trimmer body. Fitted: narrower shoulders, short sleeves, shaped
-// waist. Relaxed (dadbod): wider, boxier, dropped shoulders.
+// waist. Relaxed (dadbod): wider, boxier, dropped shoulders. Hoodie: long
+// sleeves, hood, pouch pocket.
 const BODY: Record<Shape, (neck: string) => string> = {
   athletic: (neck) => `${neck} L332 50 Q370 80 394 138 L346 172 L320 150 Q318 290 324 420 Q200 432 76 420 Q82 290 80 150 L54 172 L6 138 Q30 80 68 50 Z`,
   fitted: (neck) => `${neck} L322 48 Q356 74 374 124 L336 148 L314 136 Q306 210 300 272 Q300 350 314 420 Q200 432 86 420 Q100 350 100 272 Q94 210 86 136 L64 148 L26 124 Q44 74 78 48 Z`,
   dadbod: (neck) => `${neck} L340 56 Q380 88 398 152 L350 182 L332 162 Q332 300 336 420 Q200 428 64 420 Q68 300 68 162 L50 182 L2 152 Q20 88 60 56 Z`,
+  // Long sleeves down to the cuffs; the hood is drawn separately, behind.
+  hoodie: (neck) => `${neck} L298 62 Q350 84 364 168 L386 390 L340 400 L318 206 Q318 300 322 412 Q200 422 78 412 Q82 300 82 206 L60 400 L14 390 L36 168 Q50 84 102 62 Z`,
 };
 const SEAMS: Record<Shape, string> = {
   athletic: "M80 150 Q78 120 70 96 M320 150 Q322 120 330 96",
   fitted: "M86 136 Q84 112 80 92 M314 136 Q316 112 320 92",
   dadbod: "M68 162 Q66 128 60 100 M332 162 Q334 128 340 100",
+  // Cuffs, waistband and the front pouch pocket.
+  hoodie: "M18 372 L62 380 M384 372 L340 380 M80 392 Q200 402 320 392 M126 300 L274 300 L292 376 L108 376 Z",
 };
+
+// Hoodie hood (behind the body), its opening, and the drawstrings.
+const HOOD_BACK = "M128 70 Q118 4 200 2 Q282 4 272 70 Z";
+const HOOD_FRONT = "M145 30 Q200 120 255 30";
+const STRINGS = "M184 74 L180 150 M216 74 L220 150";
 
 type Props = {
   slug: string;
@@ -41,7 +51,8 @@ export function Tee({ slug, shade, side = "front", variant, className, label }: 
   const found = findShade(shade);
   const hex = found?.shade.hex ?? "#cccccc";
   const shape: Shape = found?.fit.id ?? "athletic";
-  const boxy = shape === "dadbod";
+  const hoodie = shape === "hoodie";
+  const boxy = shape === "dadbod" || hoodie;
   const pal = paletteFor(hex);
   const design = (side === "back" ? backDesigns : frontDesigns)[slug];
   const neck = side === "back" ? BACK_NECK : FRONT_NECK;
@@ -59,12 +70,25 @@ export function Tee({ slug, shade, side = "front", variant, className, label }: 
           <stop offset="1" stopColor="#000" stopOpacity={0.14} />
         </linearGradient>
       </defs>
+      {hoodie && <path d={HOOD_BACK} fill={pal.bg} stroke={outline} strokeWidth={2} strokeLinejoin="round" />}
+      {hoodie && <path d={HOOD_BACK} fill="#000" opacity={0.12} />}
       <path d={path} fill={pal.bg} stroke={outline} strokeWidth={2} strokeLinejoin="round" />
       <path d={path} fill={`url(#${gid})`} />
-      <path d={neck} fill="none" stroke={outline} strokeWidth={boxy ? 12 : 9} strokeLinecap="round" />
-      <path d={seams} fill="none" stroke={outline} strokeWidth={1.5} opacity={0.6} />
+      {hoodie && side === "front" ? (
+        <>
+          <path d={`${HOOD_FRONT} Z`} fill="#000" opacity={0.18} />
+          <path d={HOOD_FRONT} fill="none" stroke={outline} strokeWidth={6} strokeLinecap="round" />
+          <path d={STRINGS} fill="none" stroke={pal.dark ? "rgba(255,255,255,.55)" : "rgba(0,0,0,.35)"} strokeWidth={3} strokeLinecap="round" />
+        </>
+      ) : (
+        <path d={neck} fill="none" stroke={outline} strokeWidth={boxy ? 12 : 9} strokeLinecap="round" />
+      )}
+      <path d={hoodie && side === "back" ? seams.replace(/ M126.*$/, "") : seams} fill="none" stroke={outline} strokeWidth={1.5} opacity={0.6} />
       {design && (
-        <svg x={side === "back" ? 115 : 110} y={side === "back" ? 68 : 92} width={side === "back" ? 170 : 180} height={side === "back" ? 215 : 228} viewBox="0 0 300 380">
+        // Hoodies print smaller and lower: the hood and pocket take up room.
+        <svg {...(hoodie
+          ? side === "back" ? { x: 120, y: 80, width: 160, height: 203 } : { x: 128, y: 104, width: 144, height: 182 }
+          : side === "back" ? { x: 115, y: 68, width: 170, height: 215 } : { x: 110, y: 92, width: 180, height: 228 })} viewBox="0 0 300 380">
           {design(pal, variant)}
         </svg>
       )}

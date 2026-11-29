@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { photosFor } from "@/lib/photos";
-import { DEFAULT_FIT, fitOrder, fits, findShade, formatPrice, isDarkShirt, priceFor, shadesFor, sizeUpcharge, type Fit, type Product } from "@/lib/products";
+import { DEFAULT_FIT, fitOrder, fits, findShade, formatPrice, isDarkShirt, priceFor, shadesFor, sizeUpcharge, styles, type Fit, type Product, type Style } from "@/lib/products";
 import { CLAIM_DAYS } from "@/lib/site";
 import { donationFor, formatMoney, SWAP_HANDLING, SWAP_KEEP_DONATION, SWAP_WINDOW_DAYS } from "@/lib/donation";
 import { CrownMark } from "./Crown";
@@ -17,6 +17,13 @@ function photoLabel(scene: string) {
   if (scene === "ghost") return "front, as worn";
   if (scene === "back") return "back";
   return `${scene} photo`;
+}
+
+/** Distance between two hex colors, to keep a similar color when switching blanks. */
+function colorDistance(a: string, b: string) {
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [rgb(a), rgb(b)];
+  return x.reduce((sum, v, i) => sum + (v - y[i]) ** 2, 0);
 }
 
 function firstShade(product: Product, fit: Fit) {
@@ -53,12 +60,20 @@ export function ProductBuy({ product }: { product: Product }) {
 
   function chooseFit(next: Fit) {
     if (next === fit) return;
-    // Keep the same spot in the palette (black stays black, light stays light).
-    const idx = shades.findIndex((s) => s.code === shade);
+    // Keep the closest color (black stays black, light stays light).
     const nextShades = shadesFor(product, next);
-    setShade((nextShades[idx] ?? nextShades[0]).code);
-    if (!fits[next].sizes.includes(size)) setSize(fits[next].sizes[0]);
+    const closest = nextShades.reduce((best, s) => (colorDistance(s.hex, current.hex) < colorDistance(best.hex, current.hex) ? s : best));
+    setShade(closest.code);
+    if (!fits[next].sizes.includes(size)) setSize(fits[next].sizes.includes("L") ? "L" : fits[next].sizes[0]);
     setFit(next);
+  }
+
+  // Style first (tee or hoodie), then the fit for tees.
+  const style = fitInfo.style;
+  const teeFits = fitOrder.filter((f) => fits[f].style === "tee");
+  const styleFit = (s: Style) => (s === "tee" ? DEFAULT_FIT : fitOrder.find((f) => fits[f].style === s)!);
+  function chooseStyle(next: Style) {
+    if (next !== style) chooseFit(styleFit(next));
   }
 
   return (
@@ -115,9 +130,25 @@ export function ProductBuy({ product }: { product: Product }) {
         <div className="pdp-price">{formatPrice(price)}</div>
 
         <div className="opt">
+          <div className="opt-label">Style</div>
+          <div className="chips">
+            {styles.map((s) => {
+              const extra = fits[styleFit(s.id)].premium - fits[DEFAULT_FIT].premium;
+              return (
+                <button key={s.id} className="chip" aria-pressed={style === s.id} onClick={() => chooseStyle(s.id)}>
+                  {s.name}
+                  {extra > 0 && <small className="chip-extra">+${extra}</small>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {style === "tee" && (
+        <div className="opt">
           <div className="opt-label">Fit</div>
           <div className="fit-cards">
-            {fitOrder.map((f) => (
+            {teeFits.map((f) => (
               <button key={f} className="fit-card" aria-pressed={fit === f} onClick={() => chooseFit(f)}>
                 <span className="fit-name">
                   {fits[f].name}
@@ -129,6 +160,7 @@ export function ProductBuy({ product }: { product: Product }) {
             ))}
           </div>
         </div>
+        )}
 
         <div className="opt">
           <div className="opt-label">Color <span>{current.name}</span></div>
@@ -159,7 +191,7 @@ export function ProductBuy({ product }: { product: Product }) {
         )}
 
         <div className="opt">
-          <div className="opt-label">Size <span>{fit === "dadbod" ? "Relaxed, roomier cut" : fit === "fitted" ? "Women's sizing, runs small" : "Modern unisex fit"}</span></div>
+          <div className="opt-label">Size <span>{fit === "dadbod" ? "Relaxed, roomier cut" : fit === "fitted" ? "Women's sizing, runs small" : fit === "hoodie" ? "Unisex, true to size" : "Modern unisex fit"}</span></div>
           <div className="chips">
             {fitInfo.sizes.map((s) => (
               <button key={s} className="chip" aria-pressed={size === s} onClick={() => setSize(s)}>
