@@ -167,6 +167,17 @@ export const jokes: Joke[] = [
   { setup: "What kind of magic do cows believe in?", punchline: "Moodoo." },
   { setup: "RIP, boiled water.", punchline: "You will be mist." },
   { setup: "When does a joke become a dad joke?", punchline: "When it becomes apparent.", shirt: "a-parent" },
+  { setup: "My kid gave me a \"World's Best Dad\" mug.", punchline: "At least she inherited my sense of humor." },
+  { setup: "What do you call someone who tells dad jokes but isn't a dad?", punchline: "A faux pa." },
+  { setup: "Why do dads tell bad jokes?", punchline: "To help you become a groan up." },
+  { setup: "I was going to tell you a joke about time travel.", punchline: "But you didn't like it." },
+  { setup: "Can February March?", punchline: "No, but April May." },
+  { setup: "Did you hear the one about the roof?", punchline: "Never mind. It's over your head." },
+  { setup: "What state is known for its small drinks?", punchline: "Minnesota." },
+  { setup: "What does a nosy pepper do?", punchline: "Gets jalapeño business." },
+  { setup: "What do you call two monkeys sharing an Amazon Prime account?", punchline: "Prime mates." },
+  { setup: "What do you call a sleeping bull?", punchline: "A bulldozer." },
+  { setup: "Why was the toddler in jail?", punchline: "Resisting a rest." },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
