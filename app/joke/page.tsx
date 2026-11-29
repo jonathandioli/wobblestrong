@@ -5,7 +5,7 @@ import { JokeReveal } from "@/components/JokeReveal";
 import { jokeFor } from "@/lib/jokes";
 import { MUG_SLUG } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Today's dad joke", description: "A new dad joke every day. Same delivery." };
+export const metadata: Metadata = { title: "Today's dad joke", description: "A new dad joke every day." };
 
 // The QR code on the mug points here. Re-rendered every few minutes, so the
 // joke turns over shortly after midnight Eastern.
@@ -24,7 +24,7 @@ export default function JokePage() {
             <span>Dad joke of the day · {date}</span>
           </div>
           <JokeReveal key={number} setup={joke.setup} punchline={joke.punchline} />
-          <p className="joke-tomorrow">New one tomorrow. Same delivery.</p>
+          <p className="joke-tomorrow">Back tomorrow with another one. Sorry in advance.</p>
         </div>
 
         <div className="joke-more">
