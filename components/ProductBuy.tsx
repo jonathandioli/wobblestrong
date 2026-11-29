@@ -80,8 +80,9 @@ export function ProductBuy({ product }: { product: Product }) {
                 <Image src={p.src} alt="" width={84} height={84} sizes="84px" />
               </button>
             ))}
-            {/* The drawn shirt stays available: it's the only view of the back, and of colors without photos. */}
-            {(product.hasBack ? (["front", "back"] as const) : photos.length ? (["front"] as const) : []).map((s) => (
+            {/* With photos, the drawn shirt only stays as the back view (photos show the front).
+                Without photos, it's the whole gallery: front and back thumbs for two-sided shirts. */}
+            {(product.hasBack ? (photos.length ? (["back"] as const) : (["front", "back"] as const)) : []).map((s) => (
               <button
                 key={s}
                 className="pdp-side"
