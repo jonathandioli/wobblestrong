@@ -56,7 +56,7 @@ export const frontDesigns: Record<string, DesignFn> = {
 
   // Hidden test product (real artwork).
   "big-nick-energy": ({ dark }) => (
-    <image href={dark ? "/designs/big-nick-energy-light-ink.svg" : "/designs/big-nick-energy-dark-ink.svg"} x={0} y={2} width={300} height={378} />
+    <image href={dark ? "/designs/big-nick-energy-santa-light-ink.svg" : "/designs/big-nick-energy-santa-dark-ink.svg"} x={0} y={0} width={300} height={380} />
   ),
 
   "own-your-wobble": ({ ink, accent }) => (

@@ -21,6 +21,9 @@ const BASE = process.env.PRINTFUL_API_BASE || "https://api.printful.com";
 const args = new Set(process.argv.slice(2));
 const APPLY = args.has("--apply");
 const UPDATE = args.has("--update");
+// --only <slug> limits the run to one design.
+const argv = process.argv.slice(2);
+const ONLY = argv.includes("--only") ? argv[argv.indexOf("--only") + 1] : undefined;
 
 // A print file is either one image for every shirt, or two versions:
 // onDark (light ink, for dark shirts) and onLight (dark ink, for light shirts).
@@ -108,6 +111,7 @@ async function main() {
   const writes: (() => Promise<void>)[] = [];
 
   for (const p of products) {
+    if (ONLY && p.slug !== ONLY) continue;
     const files = printFiles[p.slug];
     const options: (string | undefined)[] = p.variants ? p.variants.options : [undefined];
 

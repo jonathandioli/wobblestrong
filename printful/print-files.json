@@ -46,8 +46,8 @@
   },
   "big-nick-energy": {
     "front": {
-      "onDark": "/print/big-nick-energy-light-ink.png",
-      "onLight": "/print/big-nick-energy-dark-ink.png"
+      "onDark": "/print/big-nick-energy-santa-light-ink.png",
+      "onLight": "/print/big-nick-energy-santa-dark-ink.png"
     }
   }
 }
