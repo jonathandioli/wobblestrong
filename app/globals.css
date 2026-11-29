@@ -229,6 +229,9 @@ a.book-cover:hover { transform: translateY(-4px); }
 .side-toggle button { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; }
 .side-toggle button[aria-pressed="true"] { background: var(--charcoal); color: var(--cream); }
 .pdp-tee { width: 80%; }
+.pdp-photo { object-fit: cover; border-radius: var(--radius); }
+.pdp-thumb { padding: 0; overflow: hidden; }
+.pdp-thumb img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .pdp-sides { display: flex; gap: 10px; margin-top: 12px; }
 .pdp-side { border: 2px solid var(--line); background: var(--paper-2); border-radius: 10px; padding: 6px; width: 84px; }
 .pdp-side[aria-pressed="true"] { border-color: var(--charcoal); }

@@ -105,3 +105,13 @@ Never change a product's `code` once orders exist. It's part of every SKU.
 - Email signup (`components/Signup.tsx`).
 - Footer help links (shipping, size guide, contact).
 - The Cause page wording: confirm with Caleigh / Yale, including how the 25% gets to the lab.
+
+## Product photos
+
+Product pages show photos when they exist for the selected color, and the drawn shirt otherwise.
+
+1. Download Printful's **flat-lay** mockup with a transparent background for each design and color.
+2. Save it to `mockups/` as `<product-slug>-<color>.png`, e.g. `duct-tape-mom-black-heather.png`. The color must be one the site sells.
+3. Run `node scripts/compose-mockups.mjs`.
+
+The script puts each shirt on every backdrop in `scenes/`: `studio.png` is the plain main image, and the rest are lifestyle scenes. It writes web copies to `public/products/<slug>/<shade>/` and lists them in `lib/photos.json`.

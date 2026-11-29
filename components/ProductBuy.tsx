@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { photosFor } from "@/lib/photos";
 import { DEFAULT_FIT, fitOrder, fits, findShade, formatPrice, isDarkShirt, priceFor, shadesFor, sizeUpcharge, type Fit, type Product } from "@/lib/products";
 import { CLAIM_DAYS } from "@/lib/site";
 import { donationFor, formatMoney, SWAP_HANDLING, SWAP_KEEP_DONATION, SWAP_WINDOW_DAYS } from "@/lib/donation";
@@ -21,11 +23,17 @@ export function ProductBuy({ product }: { product: Product }) {
   const [size, setSize] = useState<string>("L");
   const [variant, setVariant] = useState<string | undefined>(product.variants?.options[0]);
   const [side, setSide] = useState<"front" | "back">("front");
+  // Which photo is showing; -1 shows the drawn shirt. Back to the main photo on each color change.
+  const [photoIdx, setPhotoIdx] = useState(0);
+  useEffect(() => setPhotoIdx(0), [shade]);
 
   const fitInfo = fits[fit];
   const shades = shadesFor(product, fit);
   const current = findShade(shade)!.shade;
   const stageBg = isDarkShirt(current.hex) ? "var(--paper-2)" : "var(--paper-3)";
+  // Photos only for the exact color picked; otherwise the drawn shirt.
+  const photos = photosFor(product.slug, shade);
+  const photo = photoIdx >= 0 ? photos[photoIdx] : undefined;
   const price = priceFor(product, fit, size);
   const donation = donationFor(product, fit, size);
 
@@ -43,8 +51,19 @@ export function ProductBuy({ product }: { product: Product }) {
     <div className="pdp">
       <div className="pdp-gallery">
         <div className="pdp-stage" style={{ background: stageBg }}>
-          <Tee slug={product.slug} shade={shade} side={side} variant={variant} className="pdp-tee" label={`${product.name}, ${fitInfo.name}, ${current.name}, ${side}`} />
-          {product.hasBack && (
+          {photo ? (
+            <Image
+              src={photo.src}
+              alt={`${product.name}, ${fitInfo.name}, ${current.name}${photo.scene.startsWith("studio") ? "" : `, ${photo.scene} photo`}`}
+              fill
+              sizes="(max-width: 860px) 100vw, 55vw"
+              className="pdp-photo"
+              priority={photoIdx === 0}
+            />
+          ) : (
+            <Tee slug={product.slug} shade={shade} side={side} variant={variant} className="pdp-tee" label={`${product.name}, ${fitInfo.name}, ${current.name}, ${side}`} />
+          )}
+          {product.hasBack && !photo && (
             <div className="side-toggle" role="group" aria-label="Shirt side">
               {(["front", "back"] as const).map((s) => (
                 <button key={s} aria-pressed={side === s} onClick={() => setSide(s)}>
@@ -54,10 +73,22 @@ export function ProductBuy({ product }: { product: Product }) {
             </div>
           )}
         </div>
-        {product.hasBack && (
+        {(photos.length > 0 || product.hasBack) && (
           <div className="pdp-sides">
-            {(["front", "back"] as const).map((s) => (
-              <button key={s} className="pdp-side" aria-pressed={side === s} onClick={() => setSide(s)} aria-label={`Show ${s}`}>
+            {photos.map((p, i) => (
+              <button key={p.src} className="pdp-side pdp-thumb" aria-pressed={photoIdx === i} onClick={() => setPhotoIdx(i)} aria-label={`Show photo ${i + 1}`}>
+                <Image src={p.src} alt="" width={84} height={84} sizes="84px" />
+              </button>
+            ))}
+            {/* The drawn shirt stays available: it's the only view of the back, and of colors without photos. */}
+            {(product.hasBack ? (["front", "back"] as const) : photos.length ? (["front"] as const) : []).map((s) => (
+              <button
+                key={s}
+                className="pdp-side"
+                aria-pressed={!photo && side === s}
+                onClick={() => { setPhotoIdx(-1); setSide(s); }}
+                aria-label={`Show ${s} design`}
+              >
                 <Tee slug={product.slug} shade={shade} side={s} variant={variant} />
               </button>
             ))}
