@@ -399,3 +399,4 @@ next-route-announcer { user-select: none; -webkit-user-select: none; }
 .joke-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
 @keyframes joke-in { from { opacity: 0; transform: translateY(6px) rotate(-1deg); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .joke-punchline { animation: none; } }
+.joke-shirt { display: inline-block; margin-top: 18px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }

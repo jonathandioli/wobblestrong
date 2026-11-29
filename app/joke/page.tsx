@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CrownMark } from "@/components/Crown";
 import { JokeReveal } from "@/components/JokeReveal";
 import { jokeFor } from "@/lib/jokes";
+import { getProduct } from "@/lib/products";
 import { MUG_SLUG } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Today's dad joke", description: "A new dad joke every day." };
@@ -13,6 +14,7 @@ export const revalidate = 300;
 
 export default function JokePage() {
   const { joke, number, ymd } = jokeFor();
+  const shirt = joke.shirt ? getProduct(joke.shirt) : undefined;
   const date = new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
   return (
@@ -23,7 +25,7 @@ export default function JokePage() {
             <CrownMark size={22} color="var(--gold-2)" />
             <span>Dad joke of the day · {date}</span>
           </div>
-          <JokeReveal key={number} setup={joke.setup} punchline={joke.punchline} />
+          <JokeReveal key={number} setup={joke.setup} punchline={joke.punchline} shirt={shirt && !shirt.hidden ? { href: `/shop/${shirt.slug}`, name: shirt.name } : undefined} />
           <p className="joke-tomorrow">Back tomorrow with another one. Sorry in advance.</p>
         </div>
 

@@ -3,7 +3,8 @@
 // freely; aim for 365 so a mug owner doesn't see a repeat for a year.
 // Keep them G-rated.
 
-export type Joke = { setup: string; punchline: string };
+/** shirt: a product slug, when the joke is also a shirt (linked under the punchline). */
+export type Joke = { setup: string; punchline: string; shirt?: string };
 
 export const jokes: Joke[] = [
   { setup: "Why don't skeletons fight each other?", punchline: "They don't have the guts." },
@@ -165,6 +166,7 @@ export const jokes: Joke[] = [
   { setup: "Why are skeletons so calm?", punchline: "Nothing gets under their skin." },
   { setup: "What kind of magic do cows believe in?", punchline: "Moodoo." },
   { setup: "RIP, boiled water.", punchline: "You will be mist." },
+  { setup: "When does a joke become a dad joke?", punchline: "When it becomes apparent.", shirt: "a-parent" },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
