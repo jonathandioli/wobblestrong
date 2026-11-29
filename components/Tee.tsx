@@ -50,7 +50,9 @@ type Props = {
 export function Tee({ slug, shade, side = "front", variant, className, label }: Props) {
   const found = findShade(shade);
   const hex = found?.shade.hex ?? "#cccccc";
-  const shape: Shape = found?.fit.id ?? "athletic";
+  // Kids tees are drawn like the athletic tee.
+  const fitId = found?.fit.id ?? "athletic";
+  const shape: Shape = fitId === "kids" ? "athletic" : fitId;
   const hoodie = shape === "hoodie";
   const boxy = shape === "dadbod" || hoodie;
   const pal = paletteFor(hex);

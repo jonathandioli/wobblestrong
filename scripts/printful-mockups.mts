@@ -5,7 +5,7 @@
 //   npm run printful:mockups -- duct-tape-mom --fit fitted            # ghost front (+ back if two-sided)
 //   npm run printful:mockups -- duct-tape-mom --fit fitted --style flat
 //
-// --fit is athletic (default), fitted or relaxed. --style is ghost (default) or flat.
+// --fit is athletic (default), fitted, relaxed, hoodie or kids. --style is ghost (default) or flat.
 // Files land as mockups/<slug>[-<fit>]-<color>[-ghost|-back].png; athletic has
 // no fit in the name. Then run: node scripts/compose-mockups.mjs
 //
@@ -29,7 +29,7 @@ const style = flag("style", "ghost");
 const fitId = (Object.keys(fits) as Fit[]).find((f) => f === fitArg || fits[f].name.toLowerCase() === fitArg);
 const product = products.find((p) => p.slug === slug);
 if (!product || !fitId || !["ghost", "flat"].includes(style)) {
-  console.log("Usage: npm run printful:mockups -- <product-slug> [--fit athletic|fitted|relaxed] [--style ghost|flat]");
+  console.log("Usage: npm run printful:mockups -- <product-slug> [--fit athletic|fitted|relaxed|hoodie|kids] [--style ghost|flat]");
   process.exit(1);
 }
 const fit = fits[fitId];
@@ -84,8 +84,8 @@ async function main() {
   for (const [key, list] of groups) {
     const [front, back] = key.split("|");
     const v0 = list[0].variant;
-    const taskFiles = [{ placement: "front", image_url: SITE + front, position: position(await imageSize(front), area(v0, "front")) }];
-    if (back) taskFiles.push({ placement: "back", image_url: SITE + back, position: position(await imageSize(back), area(v0, "back")) });
+    const taskFiles = [{ placement: "front", image_url: SITE + front, position: position(await imageSize(front), area(v0, "front"), fit.print) }];
+    if (back) taskFiles.push({ placement: "back", image_url: SITE + back, position: position(await imageSize(back), area(v0, "back"), fit.print) });
 
     console.log(`Rendering ${list.map((l) => l.shade.name).join(", ")}...`);
     const { task_key } = await pf<{ task_key: string }>(`/mockup-generator/create-task/${fit.catalogProductId}`, {

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { photosFor } from "@/lib/photos";
-import { DEFAULT_FIT, fitOrder, fits, findShade, formatPrice, isDarkShirt, priceFor, shadesFor, sizeUpcharge, styles, type Fit, type Product, type Style } from "@/lib/products";
+import { DEFAULT_FIT, fits, fitsFor, findShade, formatPrice, isDarkShirt, priceFor, shadesFor, sizeUpcharge, styles, type Fit, type Product, type Style } from "@/lib/products";
 import { CLAIM_DAYS } from "@/lib/site";
 import { donationFor, formatMoney, SWAP_HANDLING, SWAP_KEEP_DONATION, SWAP_WINDOW_DAYS } from "@/lib/donation";
 import { CrownMark } from "./Crown";
@@ -70,8 +70,10 @@ export function ProductBuy({ product }: { product: Product }) {
 
   // Style first (tee or hoodie), then the fit for tees.
   const style = fitInfo.style;
-  const teeFits = fitOrder.filter((f) => fits[f].style === "tee");
-  const styleFit = (s: Style) => (s === "tee" ? DEFAULT_FIT : fitOrder.find((f) => fits[f].style === s)!);
+  const available = fitsFor(product);
+  const teeFits = available.filter((f) => fits[f].style === "tee");
+  const styleFit = (s: Style) => (s === "tee" ? DEFAULT_FIT : available.find((f) => fits[f].style === s)!);
+  const productStyles = styles.filter((s) => available.some((f) => fits[f].style === s.id));
   function chooseStyle(next: Style) {
     if (next !== style) chooseFit(styleFit(next));
   }
@@ -132,12 +134,12 @@ export function ProductBuy({ product }: { product: Product }) {
         <div className="opt">
           <div className="opt-label">Style</div>
           <div className="chips">
-            {styles.map((s) => {
+            {productStyles.map((s) => {
               const extra = fits[styleFit(s.id)].premium - fits[DEFAULT_FIT].premium;
               return (
                 <button key={s.id} className="chip" aria-pressed={style === s.id} onClick={() => chooseStyle(s.id)}>
                   {s.name}
-                  {extra > 0 && <small className="chip-extra">+${extra}</small>}
+                  {extra !== 0 && <small className="chip-extra">{extra > 0 ? `+$${extra}` : `−$${-extra}`}</small>}
                 </button>
               );
             })}
@@ -191,7 +193,7 @@ export function ProductBuy({ product }: { product: Product }) {
         )}
 
         <div className="opt">
-          <div className="opt-label">Size <span>{fit === "dadbod" ? "Relaxed, roomier cut" : fit === "fitted" ? "Women's sizing, runs small" : fit === "hoodie" ? "Unisex, true to size" : "Modern unisex fit"}</span></div>
+          <div className="opt-label">Size <span>{fitInfo.sizeNote}</span></div>
           <div className="chips">
             {fitInfo.sizes.map((s) => (
               <button key={s} className="chip" aria-pressed={size === s} onClick={() => setSize(s)}>
@@ -228,7 +230,7 @@ export function ProductBuy({ product }: { product: Product }) {
               {fitInfo.specs.map((t) => (
                 <li key={t}>{t}</li>
               ))}
-              <li>XS–XL are the same price. 2XL and up cost a bit more to make</li>
+              {fitInfo.sizes.includes("2XL") && <li>Up to XL is the same price. 2XL and up cost a bit more to make</li>}
             </ul>
           </details>
           <details>

@@ -13,7 +13,7 @@ The site runs without any keys. Checkout just says "not connected yet" until the
 
 ## Fits
 
-Every design comes as a T-shirt in three fits, or as a hoodie. Shoppers pick the style, then the fit (tees only).
+Every design comes as a T-shirt in three fits, or as a hoodie; designs marked `kids: true` in `lib/products.ts` also come as a kids tee. Shoppers pick the style, then the fit (tees only).
 
 | Fit | Blank | Price | Sizes | Colors |
 | --- | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ Every design comes as a T-shirt in three fits, or as a hoodie. Shoppers pick the
 | Fitted (women's cut) | Bella+Canvas 6400 (Printful catalog 360) | base + $2 | S–3XL | 8 colors |
 | Relaxed fit (the dad bod one) | Comfort Colors 1717, heavyweight, garment-dyed | base + $4 | S–4XL | 8 colors |
 | Hoodie | Cotton Heritage M2580 (Printful catalog 380) | base + $24 | XS–4XL | 5 colors (the only ones Printful has in every size) |
+| Kids tee | Bella+Canvas 3001Y (Printful catalog 307) | base − $6 | Youth S–XL | 8 colors |
 
 2XL and up cost +$2/+$4/+$6, the same as Printful's upcharge. Shirt colors don't need to match the brand. Each design has a light-ink and a dark-ink version, and the site and Printful pick one based on how dark the shirt is. Duct Tape Mom is only sold on dark shirts, because silver tape disappears on light ones.
 

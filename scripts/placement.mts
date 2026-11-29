@@ -16,6 +16,8 @@ const require = createRequire(import.meta.url);
 const sharp = require("../node_modules/sharp/dist/index.cjs");
 
 export type Area = { width: number; height: number; dpi: number };
+/** Per-blank overrides, from FitInfo.print in lib/products.ts. */
+export type PrintOpts = { topInches?: number; widthShare?: number };
 export type Position = { area_width: number; area_height: number; width: number; height: number; top: number; left: number; limit_to_print_area: boolean };
 
 /** Pixel size of a print file, read from public/ (e.g. "/print/duct-tape-mom.png"). */
@@ -26,9 +28,9 @@ export async function imageSize(file: string) {
   return { width, height };
 }
 
-export function position(img: { width: number; height: number }, area: Area): Position {
-  const top = Math.round(area.dpi * TOP_GAP_INCHES);
-  const scale = Math.min((area.width * ART_WIDTH) / img.width, (area.height - top) / img.height);
+export function position(img: { width: number; height: number }, area: Area, opts: PrintOpts = {}): Position {
+  const top = Math.round(area.dpi * (opts.topInches ?? TOP_GAP_INCHES));
+  const scale = Math.min((area.width * (opts.widthShare ?? ART_WIDTH)) / img.width, (area.height - top) / img.height);
   const width = Math.round(img.width * scale);
   const height = Math.round(img.height * scale);
   return { area_width: area.width, area_height: area.height, width, height, top, left: Math.round((area.width - width) / 2), limit_to_print_area: true };
@@ -63,15 +65,18 @@ const PLACED_DPI = 300;
  * missing or out of date; `changed` says it has to be deployed before Printful
  * can download it.
  */
-export async function placedFile(file: string, area: Area) {
+export async function placedFile(file: string, area: Area, opts: PrintOpts = {}) {
   const src = path.join("public", file.replace(/^https?:\/\/[^/]+/, ""));
   const inches = (px: number) => Math.round((px / area.dpi) * 100) / 100;
-  const name = `${path.parse(src).name}-${inches(area.width)}x${inches(area.height)}in.png`;
+  // Non-default placements get their own file (kids and women's share a print area size).
+  const custom = opts.topInches !== undefined || opts.widthShare !== undefined;
+  const tag = custom ? `-top${opts.topInches ?? TOP_GAP_INCHES}-w${Math.round((opts.widthShare ?? ART_WIDTH) * 100)}` : "";
+  const name = `${path.parse(src).name}-${inches(area.width)}x${inches(area.height)}in${tag}.png`;
   const publicPath = `/print/placed/${name}`;
   const out = path.join("public", publicPath);
 
   const k = PLACED_DPI / area.dpi;
-  const pos = position(await imageSize(file), area);
+  const pos = position(await imageSize(file), area, opts);
   const art = await sharp(src).resize(Math.round(pos.width * k), Math.round(pos.height * k), { kernel: "lanczos3" }).png().toBuffer();
   const png = await sharp({ create: { width: Math.round(area.width * k), height: Math.round(area.height * k), channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite([{ input: art, left: Math.round(pos.left * k), top: Math.round(pos.top * k) }])

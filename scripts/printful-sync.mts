@@ -14,7 +14,7 @@
 // .env.local, plus print files listed in printful/print-files.json.
 
 import { readFileSync } from "node:fs";
-import { fitOrder, fits, isDarkShirt, priceFor, products, shadesFor, skuFor, type FitInfo, type Shade } from "../lib/products.ts";
+import { fitOrder, fits, fitsFor, isDarkShirt, priceFor, products, shadesFor, skuFor, type FitInfo, type Shade } from "../lib/products.ts";
 import { placedFile, printAreas, type Area } from "./placement.mts";
 
 const BASE = process.env.PRINTFUL_API_BASE || "https://api.printful.com";
@@ -99,9 +99,9 @@ async function main() {
   let created = 0;
   // Print files with the placement baked in, one per art file and print area.
   const placed = new Map<string, Promise<{ path: string; changed: boolean }>>();
-  const place = (file: string, a: Area) => {
-    const key = `${file}|${a.width}x${a.height}@${a.dpi}`;
-    if (!placed.has(key)) placed.set(key, placedFile(file, a));
+  const place = (file: string, a: Area, opts: FitInfo["print"]) => {
+    const key = `${file}|${a.width}x${a.height}@${a.dpi}|${JSON.stringify(opts ?? {})}`;
+    if (!placed.has(key)) placed.set(key, placedFile(file, a, opts));
     return placed.get(key)!;
   };
   // Nothing is sent to Printful until every placed file is checked.
@@ -112,6 +112,7 @@ async function main() {
     const options: (string | undefined)[] = p.variants ? p.variants.options : [undefined];
 
     for (const { fit, catalog, area } of catalogs) {
+      if (!fitsFor(p).includes(fit.id)) continue;
       for (const option of options) {
         const f = option ? files?.variants?.[option] : files;
         const label = `${p.name} (${[fit.name, option].filter(Boolean).join(", ")})`;
@@ -131,10 +132,10 @@ async function main() {
         for (const shade of shadesFor(p, fit.id)) {
           for (const size of fit.sizes) {
             const variant = catalog.variants.find((v) => v.color === shade.printful && v.size === size)!;
-            const front = await place(pickFile(f.front, shade)!, area(variant.id, "front"));
+            const front = await place(pickFile(f.front, shade)!, area(variant.id, "front"), fit.print);
             const fileList: { type: string; url: string }[] = [{ type: "default", url: url(front.path, shade)! }];
             if (f.back) {
-              const back = await place(pickFile(f.back, shade)!, area(variant.id, "back"));
+              const back = await place(pickFile(f.back, shade)!, area(variant.id, "back"), fit.print);
               fileList.push({ type: "back", url: url(back.path, shade)! });
             }
             const sku = skuFor(p, shade.code, size, option);

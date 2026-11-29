@@ -62,6 +62,10 @@ const STUDIO = {
 const NO_SHADOW = { dx: 0, dy: 0, blur: 0.003, opacity: 0 };
 const GHOST = { ...STUDIO, SHIRT_HEIGHT: 0.86, CONTACT_SHADOW: NO_SHADOW, SOFT_SHADOW: NO_SHADOW };
 
+// Height / width of a typical tee mockup, and the most of the frame anything may fill.
+const TEE_ASPECT = 1.05;
+const MAX_HEIGHT = 0.94;
+
 const pngs = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.png$/i.test(f)) : []);
 
 async function compose(shirtFile, sceneFile, look) {
@@ -79,9 +83,15 @@ async function compose(shirtFile, sceneFile, look) {
   const tint = mean.map((m) => (1 - S.WARMTH) + S.WARMTH * (m / peak));
 
   // Trim the transparent padding Printful leaves around the shirt, then size it.
-  const shirt = await sharp(path.join(shirtsDir, shirtFile))
-    .trim({ threshold: 1 })
-    .resize({ height: Math.round(H * S.SHIRT_HEIGHT), fit: "inside" })
+  // SHIRT_HEIGHT is for a tee (about as tall as it is wide). Taller garments,
+  // like a hoodie with its hood, get more height so the body isn't narrower,
+  // up to MAX_HEIGHT so they still fit the frame.
+  const trimmed = await sharp(path.join(shirtsDir, shirtFile)).trim({ threshold: 1 }).png().toBuffer();
+  const { width: tw, height: th } = await sharp(trimmed).metadata();
+  // Flat-lays only: ghost views are tall by nature (shoulders, neck) and already sized.
+  const tall = look ? 1 : Math.max(1, th / tw / TEE_ASPECT);
+  const shirt = await sharp(trimmed)
+    .resize({ height: Math.round(H * Math.min(MAX_HEIGHT, S.SHIRT_HEIGHT * tall)), fit: "inside" })
     .ensureAlpha()
     .linear([...tint.map((t) => t * S.BRIGHTNESS), 1], [0, 0, 0, 0])
     .png()
@@ -130,7 +140,20 @@ async function compose(shirtFile, sceneFile, look) {
       .composite([{ input: Buffer.from([0, 0, 0, Math.round(255 * opacity)]), raw: { width: 1, height: 1, channels: 4 }, tile: true, blend: "dest-in" }])
       .png()
       .toBuffer();
-    return { input: faded, left: left - pad + Math.round(W * dx), top: top - pad + Math.round(H * dy), blend: "multiply" };
+    return clip({ input: faded, left: left - pad + Math.round(W * dx), top: top - pad + Math.round(H * dy), blend: "multiply" });
+  }
+
+  // sharp refuses layers that spill past the scene (a near-full-height hoodie's
+  // blurred shadow can), so cut each layer to the part inside the frame.
+  async function clip(layer) {
+    const { width: lw, height: lh } = await sharp(layer.input).metadata();
+    const x0 = Math.max(0, -layer.left);
+    const y0 = Math.max(0, -layer.top);
+    const x1 = Math.min(lw, W - layer.left);
+    const y1 = Math.min(lh, H - layer.top);
+    if (x0 === 0 && y0 === 0 && x1 === lw && y1 === lh) return layer;
+    const input = await sharp(layer.input).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer();
+    return { ...layer, input, left: layer.left + x0, top: layer.top + y0 };
   }
 
   const name = `${path.parse(shirtFile).name}--${path.parse(sceneFile).name}.jpg`;

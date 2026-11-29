@@ -20,13 +20,14 @@ export const collections: Collection[] = [
 // shirt is. Names, hex values, sizes and costs come from Printful's catalog.
 // ---------------------------------------------------------------------------
 
-export type Fit = "athletic" | "fitted" | "dadbod" | "hoodie";
+export type Fit = "athletic" | "fitted" | "dadbod" | "hoodie" | "kids";
 
 /** What kind of garment a blank is. The product page picks a style first, then a fit (tees only). */
-export type Style = "tee" | "hoodie";
+export type Style = "tee" | "hoodie" | "kids";
 export const styles: { id: Style; name: string }[] = [
   { id: "tee", name: "T-shirt" },
   { id: "hoodie", name: "Hoodie" },
+  { id: "kids", name: "Kids tee" },
 ];
 
 export type Shade = {
@@ -45,8 +46,12 @@ export type FitInfo = {
   name: string;
   blank: string;
   catalogProductId: number;
-  /** Added to the product's base price (covers the pricier blank). */
+  /** Added to the product's base price (covers the pricier blank; negative for kids). */
   premium: number;
+  /** Where the art sits, if not the default (see scripts/placement.mts). */
+  print?: { topInches?: number; widthShare?: number };
+  /** Shown next to "Size" on the product page. */
+  sizeNote: string;
   /** What Printful charges us for the shirt with a front print, XS–XL (2XL+ adds sizeUpcharge). */
   baseCost: number;
   sizes: readonly string[];
@@ -66,6 +71,7 @@ export const fits: Record<Fit, FitInfo> = {
     premium: 0,
     baseCost: 11.92,
     sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+    sizeNote: "Modern unisex fit",
     short: "Soft heather blend, modern cut",
     specs: [
       "Bella+Canvas 3001 in heather colors: soft, lightweight cotton-poly blend (4.2 oz)",
@@ -94,6 +100,7 @@ export const fits: Record<Fit, FitInfo> = {
     premium: 2,
     baseCost: 13.96,
     sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
+    sizeNote: "Women's sizing, runs small",
     short: "Women's cut, shaped through the body",
     specs: [
       "Bella+Canvas 6400: soft, lightweight cotton (heather colors are a cotton-poly blend)",
@@ -122,6 +129,7 @@ export const fits: Record<Fit, FitInfo> = {
     premium: 4,
     baseCost: 15.6,
     sizes: ["S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+    sizeNote: "Relaxed, roomier cut",
     short: "Heavyweight and roomy. Dad bod approved, made for every body",
     specs: [
       "Comfort Colors 1717: heavyweight 100% ring-spun cotton (6.1 oz)",
@@ -149,6 +157,7 @@ export const fits: Record<Fit, FitInfo> = {
     premium: 24,
     baseCost: 27.84,
     sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
+    sizeNote: "Unisex, true to size",
     short: "Premium pullover, soft brushed fleece",
     specs: [
       "Cotton Heritage M2580: soft cotton-poly fleece, brushed inside",
@@ -164,9 +173,44 @@ export const fits: Record<Fit, FitInfo> = {
       { code: "HWH", name: "White", printful: "White", hex: "#ffffff" },
     ],
   },
+  kids: {
+    id: "kids",
+    style: "kids",
+    code: "K",
+    name: "Kids",
+    blank: "Bella+Canvas 3001Y",
+    catalogProductId: 307,
+    premium: -6,
+    baseCost: 13.76,
+    // Smaller shirts: art a bit narrower and higher.
+    print: { topInches: 2, widthShare: 0.8 },
+    sizes: ["S", "M", "L", "XL"],
+    sizeNote: "Youth sizes: S 6–8, M 10–12, L 14–16, XL 18–20",
+    short: "Youth version of the athletic tee",
+    specs: [
+      "Bella+Canvas 3001Y: the same soft cotton blend as the athletic tee, in kids' sizes",
+      "Youth S (6–8), M (10–12), L (14–16), XL (18–20)",
+      "Pre-shrunk, side-seamed, holds its shape wash after wash",
+    ],
+    shades: [
+      { code: "KBK", name: "Black", printful: "Black", hex: "#131313" },
+      { code: "KDG", name: "Dark Grey Heather", printful: "Dark Grey Heather", hex: "#3e3c3d" },
+      { code: "KNV", name: "Navy", printful: "Navy", hex: "#0d1529" },
+      { code: "KFR", name: "Heather Forest", printful: "Heather Forest", hex: "#4f5549" },
+      { code: "KCB", name: "Heather Columbia Blue", printful: "Heather Columbia Blue", hex: "#6495ff" },
+      { code: "KPK", name: "Pink", printful: "Pink", hex: "#ffcccf" },
+      { code: "KDS", name: "Heather Dust", printful: "Heather Dust", hex: "#e5d9c9" },
+      { code: "KAH", name: "Athletic Heather", printful: "Athletic Heather", hex: "#aaa1a2" },
+    ],
+  },
 };
 
-export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod", "hoodie"];
+export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod", "hoodie", "kids"];
+
+/** Blanks a product is sold on: kids tees only for designs marked kids. */
+export function fitsFor(p: Product): Fit[] {
+  return fitOrder.filter((f) => fits[f].style !== "kids" || p.kids);
+}
 export const DEFAULT_FIT: Fit = "athletic";
 
 /** Printful's charge for adding a back print. */
@@ -193,8 +237,9 @@ export function findShade(code: string): { fit: FitInfo; shade: Shade } | undefi
   }
 }
 
-/** Shades a product can be printed on in a fit. */
+/** Shades a product can be printed on in a fit (none if the product isn't sold on that blank). */
 export function shadesFor(p: Product, fit: Fit) {
+  if (!fitsFor(p).includes(fit)) return [];
   const all = fits[fit].shades;
   return p.darkShirtsOnly ? all.filter((s) => isDarkShirt(s.hex)) : all;
 }
@@ -211,6 +256,8 @@ export type Product = {
   shade: string;
   /** For designs that only read on dark shirts (e.g. silver duct tape). */
   darkShirtsOnly?: boolean;
+  /** Also sold as a kids tee. */
+  kids?: boolean;
   hasBack?: boolean;
   /** Optional design choice, e.g. "wife" vs "kids". */
   variants?: { label: string; options: string[] };
@@ -233,6 +280,7 @@ export const products: Product[] = [
     collection: "wobblestrong",
     price: TEE,
     shade: "HNV",
+    kids: true,
     blurb: "The original. Crown included.",
     story:
       "First it was Livestrong. Then BostonStrong. At home, we never called it ataxia. We called it my wobbliness. Wobbly, but strong. WobbleStrong. Fits more people than me.",
@@ -245,6 +293,7 @@ export const products: Product[] = [
     collection: "wobblestrong",
     price: TEE,
     shade: "DGH",
+    kids: true,
     blurb: "I didn't pick this. I can pick what I do with it.",
     story:
       "I didn't pick this disease. I can pick what I do with it. That's the last line of the chapter where WobbleStrong was born. Your wobble might look different. Same rule applies.",
@@ -257,6 +306,7 @@ export const products: Product[] = [
     collection: "wobblestrong",
     price: TEE,
     shade: "HDS",
+    kids: true,
     blurb: "The badge, worn loud.",
     story:
       "Everybody wobbles. Mine is just easier to spot. Wear yours like a medal.",
@@ -268,6 +318,7 @@ export const products: Product[] = [
     collection: "wobblestrong",
     price: TEE,
     shade: "HDT",
+    kids: true,
     blurb: "Instructions, for when your feet forget.",
     story:
       "At one point my brain forgot how to swing my arms when I walk. Walking became something I had to think about: left, right, repeat. It's the same way I got through an Ironman. You can conquer a lot if you just don't stop.",
@@ -280,6 +331,7 @@ export const products: Product[] = [
     collection: "wobblestrong",
     price: TEE,
     shade: "HFR",
+    kids: true,
     blurb: "New England, translated.",
     story:
       "I grew up on a lake in New England, trained through New England winters, and now wobble down New England sidewalks. Some things just need the right adverb. No accent required.",
@@ -294,6 +346,7 @@ export const products: Product[] = [
     price: TEE + 4, // back print costs extra at Printful (estimate)
     hasBack: true,
     shade: "HDS",
+    kids: true,
     blurb: "Front: Still moving. Back: Slowly.",
     story:
       "When people ask how I'm doing, I say, \"Still moving.\" For me, it's literal. But most people I know are doing the same thing: juggling work, kids, practices, family, and their own health, just trying to keep going. We're all still moving. Some of us just a little slower.",
@@ -331,6 +384,7 @@ export const products: Product[] = [
     collection: "still-moving",
     price: TEE,
     shade: "ATH",
+    kids: true,
     blurb: "The best way to eat an elephant.",
     story:
       "After a breakup, I bought a bike off Craigslist and went for a one-mile run. The next day, I did it again. That's how I started my journey to Ironman, and everything harder that came later. Whatever your elephant is, start with one bite.",
@@ -378,6 +432,7 @@ export const products: Product[] = [
     collection: "dad-jokes",
     price: TEE,
     shade: "HDT",
+    kids: true,
     blurb: "A New England dad joke about dad jokes.",
     story: "In New England, \"wicked\" makes everything better. Wicked good. Wicked smart. Wicked punny. Two out of three ain't bad.",
   },
