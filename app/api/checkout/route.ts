@@ -14,9 +14,6 @@ function siteUrl(req: Request) {
 
 export async function POST(req: Request) {
   const stripe = getStripe();
-  if (!stripe) {
-    return NextResponse.json({ error: "Checkout isn't connected yet. The shop opens with the book." }, { status: 501 });
-  }
 
   const body = await req.json().catch(() => null);
   const raw: unknown[] = Array.isArray(body?.lines) ? body.lines : [];
@@ -45,6 +42,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Checkout is having a moment. Try again shortly." }, { status: 502 });
     }
   }
+
+  // No Stripe key yet: send the bag to the test checkout page, which walks the
+  // same steps without charging anything. Setting STRIPE_SECRET_KEY switches to Stripe.
+  if (!stripe) return NextResponse.json({ url: "/checkout/test" });
 
   const subtotal = items.reduce((n, i) => n + i.unitPrice * 100 * i.qty, 0);
   const freeShipping = subtotal >= SHIPPING.freeOverCents;

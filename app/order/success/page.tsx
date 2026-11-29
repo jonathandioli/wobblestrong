@@ -7,8 +7,30 @@ import { SWAP_WINDOW_DAYS } from "@/lib/donation";
 
 export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
 
-export default async function Success({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
-  const { session_id } = await searchParams;
+export default async function Success({ searchParams }: { searchParams: Promise<{ session_id?: string; test?: string }> }) {
+  const { session_id, test } = await searchParams;
+  // From the test checkout (no Stripe key): same page, nothing was charged.
+  if (!getStripe() && typeof test === "string" && /^WS-[A-Z0-9]{6}$/.test(test)) {
+    return (
+      <section className="section">
+        <ClearCart />
+        <div className="wrap prose" style={{ textAlign: "center" }}>
+          <CrownMark size={72} color="var(--gold-2)" className="center-mark" />
+          <h1 style={{ fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 800, margin: "24px 0 16px" }}>Thank you.</h1>
+          <p className="test-banner" role="note"><strong>Test order.</strong> Nothing was charged and nothing will ship.</p>
+          <p>
+            Your order is in. Every shirt is printed just for you, so give it a few days to be made before it ships.
+            A receipt is on its way to your email, and you&apos;ll get tracking when it ships.
+          </p>
+          <p className="order-number">Order number <strong>{test}</strong></p>
+          <p className="muted">A quarter of the profit from this order goes to rare disease research. Own your wobble.</p>
+          <p style={{ marginTop: 32 }}>
+            <Link href="/shop" className="btn btn-dark">Back to the shop</Link>
+          </p>
+        </div>
+      </section>
+    );
+  }
   let firstName: string | null = null;
   let email: string | null = null;
   let paid = false;
