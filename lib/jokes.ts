@@ -156,6 +156,15 @@ export const jokes: Joke[] = [
   { setup: "What do you call it when a dad trips over nothing?", punchline: "A dad-venture." },
   { setup: "What do French kids say on their way down the slide?", punchline: "Yes." },
   { setup: "What do you call an alligator's favorite drink?", punchline: "Gatorade." },
+  { setup: "Dad, can you put the cat out?", punchline: "I didn't know it was on fire." },
+  { setup: "Would you like the milk in a bag?", punchline: "No, just leave it in the carton." },
+  { setup: "Did you hear about the kidnapping at school?", punchline: "It's fine. He woke up." },
+  { setup: "How did you sleep last night?", punchline: "Like a log. Woke up in the fireplace." },
+  { setup: "What did the daddy tomato say to the baby tomato?", punchline: "Catch up." },
+  { setup: "I shouldn't have eaten that seafood.", punchline: "Now I'm feeling a little eel." },
+  { setup: "Why are skeletons so calm?", punchline: "Nothing gets under their skin." },
+  { setup: "What kind of magic do cows believe in?", punchline: "Moodoo." },
+  { setup: "RIP, boiled water.", punchline: "You will be mist." },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
