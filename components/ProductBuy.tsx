@@ -135,11 +135,11 @@ export function ProductBuy({ product }: { product: Product }) {
           <div className="opt-label">Style</div>
           <div className="chips">
             {productStyles.map((s) => {
-              const extra = fits[styleFit(s.id)].premium - fits[DEFAULT_FIT].premium;
+              const extra = priceFor(product, styleFit(s.id), "M") - priceFor(product, DEFAULT_FIT, "M");
               return (
                 <button key={s.id} className="chip" aria-pressed={style === s.id} onClick={() => chooseStyle(s.id)}>
                   {s.name}
-                  {extra !== 0 && <small className="chip-extra">{extra > 0 ? `+$${extra}` : `−$${-extra}`}</small>}
+                  {extra !== 0 && <small className="chip-extra">{extra > 0 ? `+${formatPrice(extra)}` : `−${formatPrice(-extra)}`}</small>}
                 </button>
               );
             })}
@@ -150,16 +150,19 @@ export function ProductBuy({ product }: { product: Product }) {
         <div className="opt">
           <div className="opt-label">Fit</div>
           <div className="fit-cards">
-            {teeFits.map((f) => (
+            {teeFits.map((f) => {
+              const extra = priceFor(product, f, "M") - priceFor(product, DEFAULT_FIT, "M");
+              return (
               <button key={f} className="fit-card" aria-pressed={fit === f} onClick={() => chooseFit(f)}>
                 <span className="fit-name">
                   {fits[f].name}
-                  {fits[f].premium > 0 && <span className="fit-extra">+${fits[f].premium}</span>}
+                  {extra > 0.004 && <span className="fit-extra">+{formatPrice(extra)}</span>}
                 </span>
                 <span className="fit-short">{fits[f].short}</span>
                 <span className="fit-blank">{fits[f].blank}</span>
               </button>
-            ))}
+              );
+            })}
           </div>
         </div>
         )}
@@ -221,10 +224,17 @@ export function ProductBuy({ product }: { product: Product }) {
         </div>
         <div className="give-note">
           <CrownMark size={28} color="var(--gold-2)" />
+          {product.atCost ? (
+            <span>
+              Owner test order, sold at Printful&apos;s cost.
+              <span className="give-how">No markup, so no donation on this one. Shipping is charged as usual.</span>
+            </span>
+          ) : (
           <span>
             This shirt sends <strong className="give-amount">{formatMoney(donation)}</strong> to rare disease research.
             <span className="give-how">That&apos;s 25% of its profit, after the shirt, printing and card fees.</span>
           </span>
+          )}
         </div>
 
         <div className="story-box">

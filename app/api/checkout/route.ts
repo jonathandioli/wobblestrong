@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   // same steps without charging anything. Setting STRIPE_SECRET_KEY switches to Stripe.
   if (!stripe) return NextResponse.json({ url: "/checkout/test" });
 
-  const subtotal = items.reduce((n, i) => n + i.unitPrice * 100 * i.qty, 0);
+  const subtotal = items.reduce((n, i) => n + Math.round(i.unitPrice * 100) * i.qty, 0);
   const freeShipping = subtotal >= SHIPPING.freeOverCents;
   const base = siteUrl(req);
   const order = newOrderNumber();
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       quantity: i.qty,
       price_data: {
         currency: "usd",
-        unit_amount: i.unitPrice * 100,
+        unit_amount: Math.round(i.unitPrice * 100),
         product_data: {
           name: i.product.name,
           description: [i.fit.name, i.shade.name, i.size, i.variant].filter(Boolean).join(" · "),

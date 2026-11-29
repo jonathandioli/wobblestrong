@@ -265,6 +265,8 @@ export type Product = {
   hidden?: boolean;
   /** Limit the blanks it's sold on. */
   onlyFits?: Fit[];
+  /** Sold at Printful's cost (owner test orders): no markup, no donation. */
+  atCost?: boolean;
   hasBack?: boolean;
   /** Optional design choice, e.g. "wife" vs "kids". */
   variants?: { label: string; options: string[] };
@@ -288,8 +290,9 @@ export const products: Product[] = [
     price: TEE,
     shade: "ATH",
     hidden: true,
-    onlyFits: ["athletic"],
-    blurb: "Test product. Not in the shop.",
+    onlyFits: ["athletic", "dadbod"],
+    atCost: true,
+    blurb: "Test product at cost. Not in the shop.",
     story: "A hidden shirt for testing real orders from checkout to Printful. Only reachable by its link.",
   },
   // ---- WobbleStrong ----
@@ -525,7 +528,9 @@ export function skuFor(p: Product, shadeCode: string, size: string, variant?: st
 
 /** Price of one shirt in a fit and size, in dollars. */
 export function priceFor(p: Product, fit: Fit, size: string) {
-  return p.price + fits[fit].premium + (sizeUpcharge[size] ?? 0);
+  const extra = sizeUpcharge[size] ?? 0;
+  if (p.atCost) return Math.round((fits[fit].baseCost + extra + (p.hasBack ? BACK_PRINT_COST : 0)) * 100) / 100;
+  return p.price + fits[fit].premium + extra;
 }
 
 /** Server-side check that a cart line describes a real, sellable shirt. */
@@ -564,5 +569,6 @@ export function parseSku(sku: string, qty = 1) {
 }
 
 export function formatPrice(n: number) {
-  return `$${n.toFixed(0)}`;
+  const c = Math.round(n * 100);
+  return c % 100 === 0 ? `$${c / 100}` : `$${(c / 100).toFixed(2)}`;
 }
