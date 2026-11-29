@@ -356,8 +356,6 @@ export const products: Product[] = [
     collection: "dad-jokes",
     price: 22,
     shade: "MWH",
-    // Hidden until the QR code points at a domain we own (JOKE_URL in lib/site.ts).
-    hidden: true,
     onlyFits: ["mug"],
     blurb: "Scan it for a new dad joke every day.",
     story:
