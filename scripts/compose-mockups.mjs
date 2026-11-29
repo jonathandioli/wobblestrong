@@ -163,8 +163,8 @@ function match(shirtFile) {
 
 const siteDir = path.join(root, "public/products");
 const manifestFile = path.join(root, "lib/photos.json");
-// Photo order on the product page: studio (main image), ghost, back, then lifestyle scenes.
-const rank = (name) => ["studio", "ghost", "back"].findIndex((p) => name.startsWith(p)) >>> 0;
+// Photo order on the product page: ghost (main image), studio flat-lay, back, then lifestyle scenes.
+const rank = (name) => ["ghost", "studio", "back"].findIndex((p) => name.startsWith(p)) >>> 0;
 const sceneOrder = (a, b) => rank(a) - rank(b) || a.localeCompare(b);
 
 const shirts = pngs(shirtsDir);
