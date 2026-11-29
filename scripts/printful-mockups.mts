@@ -1,6 +1,6 @@
 // Downloads Printful mockups for a design into mockups/, ready for
-// scripts/compose-mockups.mjs. Uses the same print files and placement as the
-// products the sync created.
+// scripts/compose-mockups.mjs. Uses the same print files and placement
+// (scripts/placement.mts) as the products the sync creates.
 //
 //   npm run printful:mockups -- duct-tape-mom --fit fitted            # ghost front (+ back if two-sided)
 //   npm run printful:mockups -- duct-tape-mom --fit fitted --style flat
@@ -13,11 +13,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fits, isDarkShirt, products, shadesFor, type Fit, type Shade } from "../lib/products.ts";
-
-const require = createRequire(import.meta.url);
-const sharp = require("../node_modules/sharp/dist/index.cjs");
+import { imageSize, position, printAreas } from "./placement.mts";
 
 const BASE = process.env.PRINTFUL_API_BASE || "https://api.printful.com";
 const SITE = (process.env.MOCKUP_SITE_URL || "https://wobblestrong.vercel.app").replace(/\/$/, "");
@@ -64,30 +61,14 @@ const files = printFiles[product.slug];
 if (!files?.front) throw new Error(`No front print file for ${product.slug} in printful/print-files.json`);
 const pick = (ref: FileRef | undefined, shade: Shade) => (!ref ? undefined : typeof ref === "string" ? ref : isDarkShirt(shade.hex) ? ref.onDark : ref.onLight);
 
-type Printfile = { printfile_id: number; width: number; height: number };
-type PrintfileInfo = { printfiles: Printfile[]; variant_printfiles: { variant_id: number; placements: Record<string, number> }[] };
 type Task = { status: string; error?: string; mockups?: { placement: string; variant_ids: number[]; mockup_url: string; extra: { option: string; option_group: string; url: string }[] }[] };
-
-// Same placement Printful uses by default: as wide as the print area, at the top.
-async function position(file: string, area: Printfile) {
-  const local = path.join("public", file.replace(/^https?:\/\/[^/]+/, ""));
-  const { width = 1, height = 1 } = await sharp(local).metadata();
-  const scale = Math.min(area.width / width, area.height / height);
-  const w = Math.round(width * scale);
-  const h = Math.round(height * scale);
-  return { area_width: area.width, area_height: area.height, width: w, height: h, top: 0, left: Math.round((area.width - w) / 2) };
-}
 
 const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const fitPart = fitId === "athletic" ? "" : `-${toSlug(fit.name)}`;
 
 async function main() {
   const catalog = await pf<{ variants: { id: number; color: string; size: string }[] }>(`/products/${fit.catalogProductId}`);
-  const info = await pf<PrintfileInfo>(`/mockup-generator/printfiles/${fit.catalogProductId}`);
-  const printfile = (variantId: number, placement: string) => {
-    const id = info.variant_printfiles.find((v) => v.variant_id === variantId)?.placements[placement];
-    return info.printfiles.find((p) => p.printfile_id === id)!;
-  };
+  const area = await printAreas(pf, fit.catalogProductId);
 
   // One mockup per color (a medium; every size looks the same). Colors that use
   // the same print files go in one task.
@@ -103,8 +84,8 @@ async function main() {
   for (const [key, list] of groups) {
     const [front, back] = key.split("|");
     const v0 = list[0].variant;
-    const taskFiles = [{ placement: "front", image_url: SITE + front, position: await position(front, printfile(v0, "front")) }];
-    if (back) taskFiles.push({ placement: "back", image_url: SITE + back, position: await position(back, printfile(v0, "back")) });
+    const taskFiles = [{ placement: "front", image_url: SITE + front, position: position(await imageSize(front), area(v0, "front")) }];
+    if (back) taskFiles.push({ placement: "back", image_url: SITE + back, position: position(await imageSize(back), area(v0, "back")) });
 
     console.log(`Rendering ${list.map((l) => l.shade.name).join(", ")}...`);
     const { task_key } = await pf<{ task_key: string }>(`/mockup-generator/create-task/${fit.catalogProductId}`, {
