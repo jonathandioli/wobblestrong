@@ -6,7 +6,7 @@
 //   npm run printful:sync -- --colors  # lists each blank's available colors
 //
 // One Printful product per design, fit and design choice, e.g.
-// "Wobble Strong (Athletic fit)" = WS01-A, "Tell My Wife (Dad bod fit, Kids)" = WS16-D-K.
+// "Wobble Strong (Athletic fit)" = WS01-A, "Tell My Wife (Relaxed fit, Kids)" = WS16-D-K.
 //
 // Needs PRINTFUL_API_TOKEN (and PRINTFUL_STORE_ID for account-level tokens) in
 // .env.local, plus print files listed in printful/print-files.json.

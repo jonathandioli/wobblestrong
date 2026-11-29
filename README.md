@@ -18,7 +18,7 @@ Every design comes in two fits. Shoppers pick one on the product page.
 | Fit | Blank | Price | Sizes | Colors |
 | --- | --- | --- | --- | --- |
 | Athletic fit (default) | Bella+Canvas 3001 (heather colors only; Printful catalog 71) | base price | XS–4XL | 8 heathers |
-| Dad bod fit | Comfort Colors 1717, heavyweight, garment-dyed | base + $4 | S–4XL | 8 colors |
+| Relaxed fit (the dad bod one) | Comfort Colors 1717, heavyweight, garment-dyed | base + $4 | S–4XL | 8 colors |
 
 2XL and up cost +$2/+$4/+$6, the same as Printful's upcharge. Shirt colors don't need to match the brand. Each design has a light-ink and a dark-ink version, and the site and Printful pick one based on how dark the shirt is. Duct Tape Mom is only sold on dark shirts, because silver tape disappears on light ones.
 
@@ -30,7 +30,7 @@ Each product page and the bag show an estimated donation: 25% of the shirt's pro
 
 Every order gets an order number (e.g. `WS-7KQ2MX`). It appears on the confirmation page and in the Stripe payment description. At `/exchange`, a customer enters their email and order number, picks a shirt and new size, and chooses one of:
 
-- **Keep the donation** (`SWAP_KEEP_DONATION`, flat $18): about Printful's charge for a standard shirt plus shipping (~$17.48). The original donation stays. On bigger sizes, dad bod fit or back prints, which cost up to ~$32, you cover the difference.
+- **Keep the donation** (`SWAP_KEEP_DONATION`, flat $18): about Printful's charge for a standard shirt plus shipping (~$17.48). The original donation stays. On bigger sizes, relaxed fit or back prints, which cost up to ~$32, you cover the difference.
 - **Pay shipping & handling** (`SWAP_HANDLING`, $9.99): the original shirt's donation covers the rest instead.
 
 Either way it becomes a normal paid order that goes to Printful as usual. The customer keeps the first shirt. Swaps are open for 45 days after the order, one per shirt bought. There's no database: orders are looked up in Stripe by email.
@@ -100,7 +100,7 @@ Never change a product's `code` once orders exist. It's part of every SKU.
 
 ## Still placeholder
 
-- Prices ($30 athletic, $34 dad bod) and shipping ($5.99, free over $75). Printful charges about $11.92 for a 3001 and $15.60 for a 1717 (XS–XL, before printing), so check margins once you have real print costs.
+- Prices ($30 athletic, $34 relaxed) and shipping ($5.99, free over $75). Printful charges about $11.92 for a 3001 and $15.60 for a 1717 (XS–XL, before printing), so check margins once you have real print costs.
 - Fit and fabric copy (`fits` in `lib/products.ts`) and shipping copy (`components/ProductBuy.tsx`).
 - Email signup (`components/Signup.tsx`).
 - Footer help links (shipping, size guide, contact).

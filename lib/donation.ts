@@ -19,7 +19,7 @@ const STRIPE_FIXED = 0.3;
 /**
  * Flat price that keeps the original donation. Roughly what Printful charges
  * for a standard shirt plus shipping ($11.92 + $4.95 + card fee ≈ $17.71);
- * on bigger sizes, dad bod or back prints we cover the difference.
+ * on bigger sizes, relaxed fit or back prints we cover the difference.
  */
 export const SWAP_KEEP_DONATION = 18;
 

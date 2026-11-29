@@ -67,8 +67,8 @@ export default function Shipping() {
           </ul>
           <p>
             <Link href="/exchange">Start a size swap</Link>. You&apos;ll need your email and order number. Not sure about
-            sizing? <strong>Athletic fit</strong> is a modern, trimmer cut. <strong>Dad bod fit</strong> is roomier and
-            heavier.
+            sizing? <strong>Athletic fit</strong> is a modern, trimmer cut. <strong>Relaxed fit</strong> is roomier and
+            heavier, made for the dad bod.
           </p>
 
           <h2>Double-check your address</h2>

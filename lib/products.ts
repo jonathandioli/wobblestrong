@@ -78,16 +78,16 @@ export const fits: Record<Fit, FitInfo> = {
   dadbod: {
     id: "dadbod",
     code: "D",
-    name: "Dad bod fit",
+    name: "Relaxed fit",
     blank: "Comfort Colors 1717",
     catalogProductId: 586,
     premium: 4,
     baseCost: 15.6,
     sizes: ["S", "M", "L", "XL", "2XL", "3XL", "4XL"],
-    short: "Heavyweight, relaxed, broken-in",
+    short: "Heavyweight and roomy. Made for the dad bod",
     specs: [
       "Comfort Colors 1717: heavyweight 100% ring-spun cotton (6.1 oz)",
-      "Relaxed fit with room to spare",
+      "Relaxed, roomier cut with space for the dad bod",
       "Garment-dyed, so it looks and feels broken-in from day one",
     ],
     shades: [
