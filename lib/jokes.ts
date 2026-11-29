@@ -178,6 +178,11 @@ export const jokes: Joke[] = [
   { setup: "What do you call two monkeys sharing an Amazon Prime account?", punchline: "Prime mates." },
   { setup: "What do you call a sleeping bull?", punchline: "A bulldozer." },
   { setup: "Why was the toddler in jail?", punchline: "Resisting a rest." },
+  { setup: "Why was the whale sad?", punchline: "It lost its porpoise." },
+  { setup: "Why couldn't the shellfish farmer go for a run?", punchline: "He pulled a mussel." },
+  { setup: "I saw a beaver movie last night.", punchline: "Best dam movie I've ever seen." },
+  { setup: "Time flies like an arrow.", punchline: "Fruit flies like a banana." },
+  { setup: "Nature is so resourceful.", punchline: "It can make dew with just water." },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
