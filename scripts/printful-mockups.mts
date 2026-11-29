@@ -5,7 +5,10 @@
 //   npm run printful:mockups -- duct-tape-mom --fit fitted            # ghost front (+ back if two-sided)
 //   npm run printful:mockups -- duct-tape-mom --fit fitted --style flat
 //
-// --fit is athletic (default), fitted, relaxed, hoodie or kids. --style is ghost (default) or flat.
+// --fit is athletic (default), fitted, relaxed, hoodie, kids or mug. --style is ghost (default) or flat.
+// Mugs: --style sides (handle left and right) or lifestyle. Mug photos skip
+// compose-mockups: they're saved straight to public/products and listed in
+// lib/photos-mugs.json.
 // Files land as mockups/<slug>[-<fit>]-<color>[-ghost|-back].png; athletic has
 // no fit in the name. Then run: node scripts/compose-mockups.mjs
 //
@@ -14,6 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fits, isDarkShirt, products, shadesFor, type Fit, type Shade } from "../lib/products.ts";
+import { createRequire } from "node:module";
 import { imageSize, position, printAreas } from "./placement.mts";
 
 const BASE = process.env.PRINTFUL_API_BASE || "https://api.printful.com";
@@ -28,8 +32,10 @@ const fitArg = flag("fit", "athletic");
 const style = flag("style", "ghost");
 const fitId = (Object.keys(fits) as Fit[]).find((f) => f === fitArg || fits[f].name.toLowerCase() === fitArg);
 const product = products.find((p) => p.slug === slug);
-if (!product || !fitId || !["ghost", "flat"].includes(style)) {
+const isMug = fitId === "mug";
+if (!product || !fitId || !(isMug ? ["sides", "lifestyle"] : ["ghost", "flat"]).includes(style)) {
   console.log("Usage: npm run printful:mockups -- <product-slug> [--fit athletic|fitted|relaxed|hoodie|kids] [--style ghost|flat]");
+  console.log("       npm run printful:mockups -- <mug-slug> --fit mug --style sides|lifestyle");
   process.exit(1);
 }
 const fit = fits[fitId];
@@ -84,7 +90,8 @@ async function main() {
   for (const [key, list] of groups) {
     const [front, back] = key.split("|");
     const v0 = list[0].variant;
-    const taskFiles = [{ placement: "front", image_url: SITE + front, position: position(await imageSize(front), area(v0, "front"), fit.print) }];
+    const placement = fit.placement ?? "front";
+    const taskFiles = [{ placement, image_url: SITE + front, position: position(await imageSize(front), area(v0, placement), fit.print) }];
     if (back) taskFiles.push({ placement: "back", image_url: SITE + back, position: position(await imageSize(back), area(v0, "back"), fit.print) });
 
     console.log(`Rendering ${list.map((l) => l.shade.name).join(", ")}...`);
@@ -94,8 +101,11 @@ async function main() {
         variant_ids: list.map((l) => l.variant),
         format: "png",
         width: 2000,
-        option_groups: [style === "ghost" ? "Ghost" : "Flat"],
-        options: back ? ["Front", "Back"] : ["Front"],
+        ...(isMug
+          ? style === "sides"
+            ? { option_groups: ["Default"], options: ["Handle on Left", "Handle on Right"] }
+            : { option_groups: ["Lifestyle"] }
+          : { option_groups: [style === "ghost" ? "Ghost" : "Flat"], options: back ? ["Front", "Back"] : ["Front"] }),
         files: taskFiles,
       }),
     });
@@ -106,6 +116,10 @@ async function main() {
     } while (task.status === "pending");
     if (task.status !== "completed") throw new Error(`Mockup task failed: ${task.error ?? task.status}`);
 
+    if (isMug) {
+      await saveMugPhotos(task, list);
+      continue;
+    }
     for (const { shade, variant } of list) {
       const wanted = style === "ghost" ? ["front", ...(back ? ["back"] : [])] : ["front"];
       for (const view of wanted) {
@@ -127,6 +141,37 @@ async function main() {
     }
   }
   console.log("\nDone. Next: node scripts/compose-mockups.mjs");
+}
+
+// Mug photos: every view Printful returned, straight onto the product page.
+async function saveMugPhotos(task: Task, list: { shade: Shade; variant: number }[]) {
+  const sharp = createRequire(import.meta.url)("../node_modules/sharp/dist/index.cjs");
+  const manifestFile = "lib/photos-mugs.json";
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as Record<string, Record<string, string[]>>;
+  for (const { shade, variant } of list) {
+    const views = task.mockups!.filter((m) => m.variant_ids.includes(variant)).flatMap((m) => [
+      { option: m.placement === "default" ? "" : m.placement, url: m.mockup_url },
+      ...(m.extra ?? []).map((e) => ({ option: e.option, url: e.url })),
+    ]);
+    const seen = new Set<string>();
+    for (const v of views) {
+      const scene = style === "sides" ? toSlug(v.option || "front") : `lifestyle-${toSlug(v.option || "1")}`;
+      if (seen.has(scene) || (style === "sides" && !scene.startsWith("handle"))) continue;
+      seen.add(scene);
+      const raw = Buffer.from(await (await fetch(v.url)).arrayBuffer());
+      fs.writeFileSync(path.join("mockups", `${product!.slug}-${toSlug(shade.name)}-${scene}.png`), raw);
+      const dir = path.join("public/products", product!.slug, shade.code);
+      fs.mkdirSync(dir, { recursive: true });
+      await sharp(raw).flatten({ background: "#ffffff" }).resize(1400, 1400, { fit: "inside" }).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(dir, `${scene}.jpg`));
+      const scenes = ((manifest[product!.slug] ??= {})[shade.code] ??= []);
+      if (!scenes.includes(scene)) scenes.push(scene);
+      console.log(`  saved ${dir}/${scene}.jpg`);
+    }
+    // Logo side first, then the joke side, then lifestyle shots.
+    const rank = (s: string) => (s === "handle-right" ? 0 : s === "handle-left" ? 1 : 2);
+    manifest[product!.slug][shade.code].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  }
+  fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
 }
 
 main().catch((e) => {

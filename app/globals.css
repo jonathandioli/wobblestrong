@@ -386,3 +386,16 @@ next-route-announcer { user-select: none; -webkit-user-select: none; }
 .test-summary dd { margin: 0; text-align: right; }
 .test-summary .test-total { font-weight: 800; font-size: 18px; }
 @media (max-width: 860px) { .test-grid { grid-template-columns: 1fr; } .test-summary { order: -1; } }
+
+/* ---- /joke: the daily dad joke (the mug's QR code lands here) ---- */
+.joke-page { padding-top: 64px; }
+.joke-card { max-width: 760px; margin: 0 auto; background: var(--cream); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.5); padding: clamp(28px, 6vw, 64px); text-align: center; }
+.joke-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.joke-setup { margin: 24px 0 32px; font-family: var(--font-serif), serif; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: clamp(34px, 5.5vw, 56px); line-height: 1.12; color: var(--ink); }
+.joke-punchline { margin: 0; font-family: var(--font-display), sans-serif; font-weight: 800; font-stretch: 80%; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.05; color: var(--gold-2); animation: joke-in .35s ease-out; }
+.joke-tell { font-size: 18px; padding-inline: 32px; }
+.joke-tomorrow { margin: 36px 0 0; color: var(--muted); font-size: 16px; }
+.joke-more { max-width: 760px; margin: 32px auto 0; text-align: center; color: var(--muted); }
+.joke-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+@keyframes joke-in { from { opacity: 0; transform: translateY(6px) rotate(-1deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .joke-punchline { animation: none; } }

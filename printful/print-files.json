@@ -49,5 +49,8 @@
       "onDark": "/print/big-nick-energy-santa-light-ink.png",
       "onLight": "/print/big-nick-energy-santa-dark-ink.png"
     }
+  },
+  "daily-dad-joke-mug": {
+    "front": "/print/daily-dad-joke-mug.png"
   }
 }

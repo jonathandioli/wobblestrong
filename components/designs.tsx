@@ -54,6 +54,14 @@ export const frontDesigns: Record<string, DesignFn> = {
     <image href={dark ? "/designs/wobble-strong-light-ink.svg" : "/designs/wobble-strong-dark-ink.svg"} x={0} y={60} width={300} height={236} />
   ),
 
+  // Daily dad joke mug: the logo side (photos show both sides).
+  "daily-dad-joke-mug": ({ dark }) => (
+    <>
+      <image href={dark ? "/designs/wobble-strong-light-ink.svg" : "/designs/wobble-strong-dark-ink.svg"} x={0} y={40} width={300} height={236} />
+      <T y={330} size={30} fill={dark ? "#f3efe8" : "#222222"} style={sans} spacing={1}>DAD JOKE DAILY</T>
+    </>
+  ),
+
   // Hidden test product (real artwork).
   "big-nick-energy": ({ dark }) => (
     <image href={dark ? "/designs/big-nick-energy-santa-light-ink.svg" : "/designs/big-nick-energy-santa-dark-ink.svg"} x={0} y={0} width={300} height={380} />

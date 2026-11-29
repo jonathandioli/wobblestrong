@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "printful:sync": "node --env-file-if-exists=.env.local scripts/printful-sync.mts",
-    "printful:mockups": "node --env-file-if-exists=.env.local scripts/printful-mockups.mts"
+    "printful:mockups": "node --env-file-if-exists=.env.local scripts/printful-mockups.mts",
+    "mug:wrap": "node scripts/make-mug-wrap.mts"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -19,7 +20,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
+    "qrcode": "^1.5.4",
     "typescript": "^7.0.2"
   }
 }

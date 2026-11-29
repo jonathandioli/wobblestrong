@@ -47,11 +47,42 @@ type Props = {
   label?: string;
 };
 
+// A mug, handle on the right, for products with no photos yet.
+function Mug({ slug, hex, className, label }: { slug: string; hex: string; className?: string; label: string }) {
+  const pal = paletteFor(hex);
+  const design = frontDesigns[slug];
+  const outline = "rgba(0,0,0,.14)";
+  return (
+    <svg viewBox="0 0 400 440" className={className ? `tee-art ${className}` : "tee-art"} role="img" aria-label={label}>
+      <defs>
+        <linearGradient id="mug-shine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#000" stopOpacity={0.1} />
+          <stop offset="0.3" stopColor="#fff" stopOpacity={0.35} />
+          <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.12} />
+        </linearGradient>
+      </defs>
+      <path d="M292 160 C372 156 380 300 292 318" fill="none" stroke={pal.bg} strokeWidth={30} strokeLinecap="round" />
+      <path d="M292 160 C372 156 380 300 292 318" fill="none" stroke={outline} strokeWidth={32} strokeLinecap="round" opacity={0.25} />
+      <path d="M70 110 L300 110 L300 370 Q300 392 278 392 L92 392 Q70 392 70 370 Z" fill={pal.bg} stroke={outline} strokeWidth={2} />
+      <path d="M70 110 L300 110 L300 370 Q300 392 278 392 L92 392 Q70 392 70 370 Z" fill="url(#mug-shine)" />
+      <ellipse cx={185} cy={110} rx={115} ry={14} fill={pal.bg} stroke={outline} strokeWidth={2} />
+      <ellipse cx={185} cy={112} rx={104} ry={9} fill="#000" opacity={0.12} />
+      {design && (
+        <svg x={105} y={150} width={160} height={203} viewBox="0 0 300 380">
+          {design(pal)}
+        </svg>
+      )}
+    </svg>
+  );
+}
+
 export function Tee({ slug, shade, side = "front", variant, className, label }: Props) {
   const found = findShade(shade);
   const hex = found?.shade.hex ?? "#cccccc";
-  // Kids tees are drawn like the athletic tee.
   const fitId = found?.fit.id ?? "athletic";
+  if (fitId === "mug") return <Mug slug={slug} hex={hex} className={className} label={label ?? `${slug} mug`} />;
+  // Kids tees are drawn like the athletic tee.
   const shape: Shape = fitId === "kids" ? "athletic" : fitId;
   const hoodie = shape === "hoodie";
   const boxy = shape === "dadbod" || hoodie;

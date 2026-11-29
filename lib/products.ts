@@ -20,14 +20,15 @@ export const collections: Collection[] = [
 // shirt is. Names, hex values, sizes and costs come from Printful's catalog.
 // ---------------------------------------------------------------------------
 
-export type Fit = "athletic" | "fitted" | "dadbod" | "hoodie" | "kids";
+export type Fit = "athletic" | "fitted" | "dadbod" | "hoodie" | "kids" | "mug";
 
 /** What kind of garment a blank is. The product page picks a style first, then a fit (tees only). */
-export type Style = "tee" | "hoodie" | "kids";
+export type Style = "tee" | "hoodie" | "kids" | "mug";
 export const styles: { id: Style; name: string }[] = [
   { id: "tee", name: "T-shirt" },
   { id: "hoodie", name: "Hoodie" },
   { id: "kids", name: "Kids tee" },
+  { id: "mug", name: "Mug" },
 ];
 
 export type Shade = {
@@ -49,7 +50,15 @@ export type FitInfo = {
   /** Added to the product's base price (covers the pricier blank; negative for kids). */
   premium: number;
   /** Where the art sits, if not the default (see scripts/placement.mts). */
-  print?: { topInches?: number; widthShare?: number };
+  print?: { topInches?: number; widthShare?: number; middle?: boolean };
+  /** Printful's name for the print placement (shirts: "front"). */
+  placement?: string;
+  /** Printful's size names, when ours differ (SKUs can't have spaces). */
+  printfulSizes?: Record<string, string>;
+  /** Extra we charge per size, if not the shirt sizeUpcharge. */
+  upcharge?: Record<string, number>;
+  /** Extra Printful charges per size, if not the shirt sizeUpcharge. */
+  extraCost?: Record<string, number>;
   /** Shown next to "Size" on the product page. */
   sizeNote: string;
   /** Small line under each size button, e.g. kids' ages. */
@@ -175,6 +184,32 @@ export const fits: Record<Fit, FitInfo> = {
       { code: "HWH", name: "White", printful: "White", hex: "#ffffff" },
     ],
   },
+  mug: {
+    id: "mug",
+    style: "mug",
+    code: "M",
+    name: "Mug",
+    blank: "White glossy ceramic mug",
+    catalogProductId: 19,
+    premium: 0,
+    baseCost: 6.07,
+    // The art is a full wrap, made at the exact print area size.
+    print: { topInches: 0, widthShare: 1, middle: true },
+    placement: "default",
+    sizes: ["11oz", "15oz"],
+    printfulSizes: { "11oz": "11 oz", "15oz": "15 oz" },
+    sizeHints: { "11oz": "Classic", "15oz": "Big, +$3" },
+    upcharge: { "15oz": 3 },
+    extraCost: { "15oz": 2.04 },
+    sizeNote: "Dishwasher and microwave safe",
+    short: "Glossy white ceramic",
+    specs: [
+      "Glossy white ceramic, printed all the way around",
+      "11 oz: 3.8\" tall, 3.2\" across. 15 oz: 4.7\" tall, 3.3\" across",
+      "Dishwasher and microwave safe",
+    ],
+    shades: [{ code: "MWH", name: "White", printful: "White", hex: "#ffffff" }],
+  },
   kids: {
     id: "kids",
     style: "kids",
@@ -208,13 +243,31 @@ export const fits: Record<Fit, FitInfo> = {
   },
 };
 
-export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod", "hoodie", "kids"];
+export const fitOrder: Fit[] = ["athletic", "fitted", "dadbod", "hoodie", "kids", "mug"];
 
-/** Blanks a product is sold on: kids tees only for designs marked kids. */
+/** Blanks a product is sold on: kids tees only for designs marked kids, mugs only when asked for. */
 export function fitsFor(p: Product): Fit[] {
-  return fitOrder.filter((f) => (fits[f].style !== "kids" || p.kids) && (!p.onlyFits || p.onlyFits.includes(f)));
+  return fitOrder.filter(
+    (f) => (fits[f].style !== "kids" || p.kids) && (fits[f].style !== "mug" || p.onlyFits?.includes(f)) && (!p.onlyFits || p.onlyFits.includes(f)),
+  );
 }
 export const DEFAULT_FIT: Fit = "athletic";
+
+/** The blank a product page opens on: athletic, or the first one it's sold on. */
+export function mainFit(p: Product): Fit {
+  const list = fitsFor(p);
+  return list.includes(DEFAULT_FIT) ? DEFAULT_FIT : list[0];
+}
+
+/** Extra charged for a size (2XL+ on shirts, 15 oz on mugs). */
+export function upchargeFor(fit: Fit, size: string) {
+  return fits[fit].upcharge?.[size] ?? (fits[fit].upcharge ? 0 : sizeUpcharge[size] ?? 0);
+}
+
+/** Extra Printful charges for a size. */
+export function extraCostFor(fit: Fit, size: string) {
+  return fits[fit].extraCost?.[size] ?? (fits[fit].extraCost ? 0 : sizeUpcharge[size] ?? 0);
+}
 
 /** Printful's charge for adding a back print. */
 export const BACK_PRINT_COST = 5.95;
@@ -253,7 +306,7 @@ export type Product = {
   code: string;
   name: string;
   collection: CollectionId;
-  /** Base price in dollars: athletic fit, XS to XL. */
+  /** Base price in dollars: athletic fit, XS to XL (or its only blank, e.g. an 11 oz mug). */
   price: number;
   /** Shade shown on the shop card (an athletic-fit code). */
   shade: string;
@@ -294,6 +347,21 @@ export const products: Product[] = [
     atCost: true,
     blurb: "Test product at cost. Not in the shop.",
     story: "A hidden shirt for testing real orders from checkout to Printful. Only reachable by its link.",
+  },
+  // ---- Mugs ----
+  {
+    slug: "daily-dad-joke-mug",
+    code: "MG01",
+    name: "Daily Dad Joke Mug",
+    collection: "dad-jokes",
+    price: 22,
+    shade: "MWH",
+    // Hidden until the QR code points at a domain we own (JOKE_URL in lib/site.ts).
+    hidden: true,
+    onlyFits: ["mug"],
+    blurb: "Scan it for a new dad joke every day. Same delivery.",
+    story:
+      "Scan the code on the side and today's joke is waiting, with a new one every morning. Read it over coffee. Tell it at breakfast. Wait for the groan. Do it again tomorrow.",
   },
   // ---- WobbleStrong ----
   {
@@ -528,9 +596,8 @@ export function skuFor(p: Product, shadeCode: string, size: string, variant?: st
 
 /** Price of one shirt in a fit and size, in dollars. */
 export function priceFor(p: Product, fit: Fit, size: string) {
-  const extra = sizeUpcharge[size] ?? 0;
-  if (p.atCost) return Math.round((fits[fit].baseCost + extra + (p.hasBack ? BACK_PRINT_COST : 0)) * 100) / 100;
-  return p.price + fits[fit].premium + extra;
+  if (p.atCost) return Math.round((fits[fit].baseCost + extraCostFor(fit, size) + (p.hasBack ? BACK_PRINT_COST : 0)) * 100) / 100;
+  return p.price + fits[fit].premium + upchargeFor(fit, size);
 }
 
 /** Server-side check that a cart line describes a real, sellable shirt. */

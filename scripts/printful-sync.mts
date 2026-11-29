@@ -86,7 +86,7 @@ async function main() {
         bad = true;
         continue;
       }
-      const missing = fit.sizes.filter((size) => !catalog.variants.some((v) => v.color === s.printful && v.size === size));
+      const missing = fit.sizes.filter((size) => !catalog.variants.some((v) => v.color === s.printful && v.size === (fit.printfulSizes?.[size] ?? size)));
       if (missing.length) {
         console.error(`${fit.name}: ${s.printful} isn't offered in ${missing.join(", ")}`);
         bad = true;
@@ -135,8 +135,8 @@ async function main() {
         const syncVariants = [];
         for (const shade of shadesFor(p, fit.id)) {
           for (const size of fit.sizes) {
-            const variant = catalog.variants.find((v) => v.color === shade.printful && v.size === size)!;
-            const front = await place(pickFile(f.front, shade)!, area(variant.id, "front"), fit.print);
+            const variant = catalog.variants.find((v) => v.color === shade.printful && v.size === (fit.printfulSizes?.[size] ?? size))!;
+            const front = await place(pickFile(f.front, shade)!, area(variant.id, fit.placement ?? "front"), fit.print);
             const fileList: { type: string; url: string }[] = [{ type: "default", url: url(front.path, shade)! }];
             if (f.back) {
               const back = await place(pickFile(f.back, shade)!, area(variant.id, "back"), fit.print);

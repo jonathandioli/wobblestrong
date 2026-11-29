@@ -6,7 +6,7 @@
 // it's left out. These are estimates: check them against real Printful and
 // Stripe statements once orders come in.
 
-import { BACK_PRINT_COST, fits, priceFor, sizeUpcharge, type Fit, type Product } from "./products";
+import { BACK_PRINT_COST, extraCostFor, fits, priceFor, type Fit, type Product } from "./products";
 
 export const DONATION_SHARE = 0.25;
 
@@ -33,7 +33,7 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 
 /** What Printful charges for one shirt in this fit and size. */
 export function costFor(p: Product, fit: Fit, size: string) {
-  return cents(fits[fit].baseCost + (sizeUpcharge[size] ?? 0) + (p.hasBack ? BACK_PRINT_COST : 0));
+  return cents(fits[fit].baseCost + extraCostFor(fit, size) + (p.hasBack ? BACK_PRINT_COST : 0));
 }
 
 export function stripeFee(amount: number) {

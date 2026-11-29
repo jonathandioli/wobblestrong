@@ -17,7 +17,7 @@ const sharp = require("../node_modules/sharp/dist/index.cjs");
 
 export type Area = { width: number; height: number; dpi: number };
 /** Per-blank overrides, from FitInfo.print in lib/products.ts. */
-export type PrintOpts = { topInches?: number; widthShare?: number };
+export type PrintOpts = { topInches?: number; widthShare?: number; middle?: boolean };
 export type Position = { area_width: number; area_height: number; width: number; height: number; top: number; left: number; limit_to_print_area: boolean };
 
 /** Pixel size of a print file, read from public/ (e.g. "/print/duct-tape-mom.png"). */
@@ -33,7 +33,8 @@ export function position(img: { width: number; height: number }, area: Area, opt
   const scale = Math.min((area.width * (opts.widthShare ?? ART_WIDTH)) / img.width, (area.height - top) / img.height);
   const width = Math.round(img.width * scale);
   const height = Math.round(img.height * scale);
-  return { area_width: area.width, area_height: area.height, width, height, top, left: Math.round((area.width - width) / 2), limit_to_print_area: true };
+  // middle: centered top to bottom too (mug wraps on taller mugs).
+  return { area_width: area.width, area_height: area.height, width, height, top: opts.middle ? Math.round((area.height - height) / 2) : top, left: Math.round((area.width - width) / 2), limit_to_print_area: true };
 }
 
 type PrintfileInfo = {

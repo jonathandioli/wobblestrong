@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { photosFor } from "@/lib/photos";
-import { DEFAULT_FIT, fits, fitsFor, findShade, formatPrice, isDarkShirt, priceFor, shadesFor, sizeUpcharge, styles, type Fit, type Product, type Style } from "@/lib/products";
+import { DEFAULT_FIT, fits, fitsFor, findShade, formatPrice, isDarkShirt, mainFit, priceFor, shadesFor, styles, upchargeFor, type Fit, type Product, type Style } from "@/lib/products";
 import { CLAIM_DAYS } from "@/lib/site";
 import { donationFor, formatMoney, SWAP_HANDLING, SWAP_KEEP_DONATION, SWAP_WINDOW_DAYS } from "@/lib/donation";
 import { CrownMark } from "./Crown";
@@ -16,6 +16,8 @@ function photoLabel(scene: string) {
   if (scene.startsWith("studio")) return "front";
   if (scene === "ghost") return "front, as worn";
   if (scene === "back") return "back";
+  if (scene === "handle-left") return "joke side";
+  if (scene === "handle-right") return "logo side";
   return `${scene} photo`;
 }
 
@@ -28,14 +30,15 @@ function colorDistance(a: string, b: string) {
 
 function firstShade(product: Product, fit: Fit) {
   const list = shadesFor(product, fit);
-  return (fit === DEFAULT_FIT && list.find((s) => s.code === product.shade)) || list[0];
+  return (fit === mainFit(product) && list.find((s) => s.code === product.shade)) || list[0];
 }
 
 export function ProductBuy({ product }: { product: Product }) {
   const { add } = useCart();
-  const [fit, setFit] = useState<Fit>(DEFAULT_FIT);
-  const [shade, setShade] = useState(firstShade(product, DEFAULT_FIT).code);
-  const [size, setSize] = useState<string>("L");
+  const startFit = mainFit(product);
+  const [fit, setFit] = useState<Fit>(startFit);
+  const [shade, setShade] = useState(firstShade(product, startFit).code);
+  const [size, setSize] = useState<string>(fits[startFit].sizes.includes("L") ? "L" : fits[startFit].sizes[0]);
   const [variant, setVariant] = useState<string | undefined>(product.variants?.options[0]);
   const [side, setSide] = useState<"front" | "back">("front");
   // Which photo is showing; -1 shows the drawn shirt. Back to the main photo on each color change.
@@ -131,11 +134,13 @@ export function ProductBuy({ product }: { product: Product }) {
         <p className="pdp-blurb">{product.blurb}</p>
         <div className="pdp-price">{formatPrice(price)}</div>
 
+        {productStyles.length > 1 && (
         <div className="opt">
           <div className="opt-label">Style</div>
           <div className="chips">
             {productStyles.map((s) => {
-              const extra = priceFor(product, styleFit(s.id), "M") - priceFor(product, DEFAULT_FIT, "M");
+              const sf = styleFit(s.id);
+              const extra = priceFor(product, sf, fits[sf].sizes[0]) - priceFor(product, DEFAULT_FIT, "M");
               return (
                 <button key={s.id} className="chip" aria-pressed={style === s.id} onClick={() => chooseStyle(s.id)}>
                   {s.name}
@@ -145,8 +150,9 @@ export function ProductBuy({ product }: { product: Product }) {
             })}
           </div>
         </div>
+        )}
 
-        {style === "tee" && (
+        {style === "tee" && teeFits.length > 1 && (
         <div className="opt">
           <div className="opt-label">Fit</div>
           <div className="fit-cards">
@@ -204,13 +210,13 @@ export function ProductBuy({ product }: { product: Product }) {
                 className="chip"
                 aria-pressed={size === s}
                 onClick={() => setSize(s)}
-                aria-label={fitInfo.sizeHints?.[s] ? `${s}, ages ${fitInfo.sizeHints[s]}` : undefined}
+                aria-label={fitInfo.sizeHints?.[s] ? `${s}, ${style === "kids" ? "ages " : ""}${fitInfo.sizeHints[s]}` : undefined}
               >
                 {s}
                 {fitInfo.sizeHints?.[s] ? (
                   <small className="chip-extra">{fitInfo.sizeHints[s]}</small>
-                ) : sizeUpcharge[s] ? (
-                  <small className="chip-extra">+${sizeUpcharge[s]}</small>
+                ) : upchargeFor(fit, s) ? (
+                  <small className="chip-extra">+${upchargeFor(fit, s)}</small>
                 ) : null}
               </button>
             ))}
@@ -231,7 +237,7 @@ export function ProductBuy({ product }: { product: Product }) {
             </span>
           ) : (
           <span>
-            This shirt sends <strong className="give-amount">{formatMoney(donation)}</strong> to rare disease research.
+            This {style === "mug" ? "mug" : style === "hoodie" ? "hoodie" : "shirt"} sends <strong className="give-amount">{formatMoney(donation)}</strong> to rare disease research.
             <span className="give-how">That&apos;s 25% of its profit, after the shirt, printing and card fees.</span>
           </span>
           )}
@@ -258,7 +264,7 @@ export function ProductBuy({ product }: { product: Product }) {
             <ul>
               <li>Printed to order, usually ships in 3–7 business days</li>
               <li>Misprint or damaged? Send us a photo within {CLAIM_DAYS} days and we&apos;ll replace it free</li>
-              <li>Wrong size? <Link href="/exchange">Swap it</Link> within {SWAP_WINDOW_DAYS} days, for {formatMoney(SWAP_KEEP_DONATION)}, or {formatMoney(SWAP_HANDLING)} if the donation covers it</li>
+              {style !== "mug" && <li>Wrong size? <Link href="/exchange">Swap it</Link> within {SWAP_WINDOW_DAYS} days, for {formatMoney(SWAP_KEEP_DONATION)}, or {formatMoney(SWAP_HANDLING)} if the donation covers it</li>}
               <li><Link href="/shipping">Full shipping &amp; returns policy</Link></li>
             </ul>
           </details>
