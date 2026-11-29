@@ -49,8 +49,9 @@ function T({
 }
 
 export const frontDesigns: Record<string, DesignFn> = {
+  // Real artwork (the logo vector). Print versions are in public/print/.
   "wobble-strong": ({ dark }) => (
-    <image href={dark ? "/brand/logo-stacked-cream.png" : "/brand/logo-stacked-charcoal.png"} x={0} y={60} width={300} height={236} />
+    <image href={dark ? "/designs/wobble-strong-light-ink.svg" : "/designs/wobble-strong-dark-ink.svg"} x={0} y={60} width={300} height={236} />
   ),
 
   "own-your-wobble": ({ ink, accent }) => (

@@ -37,5 +37,11 @@
   },
   "duct-tape-mom": {
     "front": "/print/duct-tape-mom.png"
+  },
+  "wobble-strong": {
+    "front": {
+      "onDark": "/print/wobble-strong-light-ink.png",
+      "onLight": "/print/wobble-strong-dark-ink.png"
+    }
   }
 }
