@@ -3,7 +3,9 @@
 //   node scripts/compose-mockups.mjs
 //
 // mockups/  transparent PNGs from Printful, named <product-slug>-<color>.png,
-//           e.g. duct-tape-mom-black-heather.png
+//           e.g. duct-tape-mom-black-heather.png (the flat-lay: goes on every scene).
+//           Add -ghost or -back for those views (studio backdrop only):
+//           duct-tape-mom-black-heather-ghost.png, still-moving-black-heather-back.png
 // scenes/   square backgrounds with an empty center, named like dock.png
 // Output:   mockups/composed/<shirt>--<scene>.jpg (full size, for anything)
 //           public/products/<slug>/<shade>/<scene>.jpg + lib/photos.json (product pages)
@@ -52,10 +54,15 @@ const STUDIO = {
   ROTATE: 0,
 };
 
+// Ghost and back views: same studio backdrop, but no shadow. A ghost shirt is
+// shaped like a body, not lying on anything.
+const NO_SHADOW = { dx: 0, dy: 0, blur: 0.003, opacity: 0 };
+const GHOST = { ...STUDIO, SHIRT_HEIGHT: 0.86, CONTACT_SHADOW: NO_SHADOW, SOFT_SHADOW: NO_SHADOW };
+
 const pngs = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.png$/i.test(f)) : []);
 
-async function compose(shirtFile, sceneFile) {
-  const S = sceneFile.startsWith("studio") ? STUDIO : LOOK;
+async function compose(shirtFile, sceneFile, look) {
+  const S = look ?? (sceneFile.startsWith("studio") ? STUDIO : LOOK);
   const scene = sharp(path.join(scenesDir, sceneFile));
   const { width: W, height: H } = await scene.metadata();
 
@@ -144,8 +151,11 @@ const slugs = [...catalog.matchAll(/slug: "([^"]+)"/g)].map((m) => m[1]).sort((a
 const toSlug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const colors = new Map([...catalog.matchAll(/code: "([A-Z]{3})", name: "([^"]+)"/g)].map((m) => [toSlug(m[2]), m[1]]));
 
+// The view a mockup shows, from its name: flat (no suffix), ghost or back.
+const viewOf = (shirtFile) => path.parse(shirtFile).name.match(/-(ghost|back)$/)?.[1] ?? "flat";
+
 function match(shirtFile) {
-  const base = path.parse(shirtFile).name;
+  const base = path.parse(shirtFile).name.replace(/-(ghost|back)$/, "");
   const slug = slugs.find((s) => base.startsWith(s + "-"));
   const shade = slug && colors.get(base.slice(slug.length + 1));
   return slug && shade ? { slug, shade } : null;
@@ -153,8 +163,9 @@ function match(shirtFile) {
 
 const siteDir = path.join(root, "public/products");
 const manifestFile = path.join(root, "lib/photos.json");
-// Scene order on the product page: studio (main image) first, then the rest.
-const sceneOrder = (a, b) => (b.startsWith("studio") - a.startsWith("studio")) || a.localeCompare(b);
+// Photo order on the product page: studio (main image), ghost, back, then lifestyle scenes.
+const rank = (name) => ["studio", "ghost", "back"].findIndex((p) => name.startsWith(p)) >>> 0;
+const sceneOrder = (a, b) => rank(a) - rank(b) || a.localeCompare(b);
 
 const shirts = pngs(shirtsDir);
 const scenes = pngs(scenesDir);
@@ -164,18 +175,24 @@ if (!shirts.length || !scenes.length) {
 }
 fs.mkdirSync(outDir, { recursive: true });
 const manifest = {};
+const studio = scenes.find((s) => s.startsWith("studio"));
 for (const shirt of shirts) {
   const site = match(shirt);
-  for (const scene of [...scenes].sort(sceneOrder)) {
-    const made = await compose(shirt, scene);
+  const view = viewOf(shirt);
+  // Flat-lays go on every scene; ghost and back views only on the studio backdrop.
+  const jobs = view === "flat"
+    ? scenes.map((scene) => ({ scene, name: path.parse(scene).name }))
+    : studio ? [{ scene: studio, name: view, look: GHOST }] : [];
+  for (const { scene, name, look } of jobs) {
+    const made = await compose(shirt, scene, look);
     if (!site) continue;
     // Web copy for the product page, smaller than the 2000px original.
     const dir = path.join(siteDir, site.slug, site.shade);
     fs.mkdirSync(dir, { recursive: true });
-    const sceneName = path.parse(scene).name;
-    await sharp(path.join(outDir, made)).resize(1400, 1400, { fit: "inside" }).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(dir, `${sceneName}.jpg`));
-    ((manifest[site.slug] ??= {})[site.shade] ??= []).push(sceneName);
+    await sharp(path.join(outDir, made)).resize(1400, 1400, { fit: "inside" }).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(dir, `${name}.jpg`));
+    ((manifest[site.slug] ??= {})[site.shade] ??= []).push(name);
   }
   console.log(site ? `made ${shirt} -> /products/${site.slug}/${site.shade}/` : `made ${shirt} (not on the site: name it <product>-<color>.png with a color we sell)`);
 }
+for (const shades of Object.values(manifest)) for (const list of Object.values(shades)) list.sort(sceneOrder);
 fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");

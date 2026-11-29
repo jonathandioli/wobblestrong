@@ -11,6 +11,14 @@ import { CrownMark } from "./Crown";
 import { useCart } from "./CartProvider";
 import { Tee } from "./Tee";
 
+/** How a product photo is described to screen readers: "front", "back", "dock photo". */
+function photoLabel(scene: string) {
+  if (scene.startsWith("studio")) return "front";
+  if (scene === "ghost") return "front, as worn";
+  if (scene === "back") return "back";
+  return `${scene} photo`;
+}
+
 function firstShade(product: Product, fit: Fit) {
   const list = shadesFor(product, fit);
   return (fit === DEFAULT_FIT && list.find((s) => s.code === product.shade)) || list[0];
@@ -34,6 +42,12 @@ export function ProductBuy({ product }: { product: Product }) {
   // Photos only for the exact color picked; otherwise the drawn shirt.
   const photos = photosFor(product.slug, shade);
   const photo = photoIdx >= 0 ? photos[photoIdx] : undefined;
+  // Drawn views still needed: both sides with no photos, or just the back when no back photo exists.
+  const drawnSides = !product.hasBack
+    ? []
+    : !photos.length
+      ? (["front", "back"] as const)
+      : photos.some((p) => p.scene === "back") ? [] : (["back"] as const);
   const price = priceFor(product, fit, size);
   const donation = donationFor(product, fit, size);
 
@@ -54,7 +68,7 @@ export function ProductBuy({ product }: { product: Product }) {
           {photo ? (
             <Image
               src={photo.src}
-              alt={`${product.name}, ${fitInfo.name}, ${current.name}${photo.scene.startsWith("studio") ? "" : `, ${photo.scene} photo`}`}
+              alt={`${product.name}, ${fitInfo.name}, ${current.name}, ${photoLabel(photo.scene)}`}
               fill
               sizes="(max-width: 860px) 100vw, 55vw"
               className="pdp-photo"
@@ -63,7 +77,7 @@ export function ProductBuy({ product }: { product: Product }) {
           ) : (
             <Tee slug={product.slug} shade={shade} side={side} variant={variant} className="pdp-tee" label={`${product.name}, ${fitInfo.name}, ${current.name}, ${side}`} />
           )}
-          {product.hasBack && !photo && (
+          {product.hasBack && !photos.length && (
             <div className="side-toggle" role="group" aria-label="Shirt side">
               {(["front", "back"] as const).map((s) => (
                 <button key={s} aria-pressed={side === s} onClick={() => setSide(s)}>
@@ -76,13 +90,11 @@ export function ProductBuy({ product }: { product: Product }) {
         {(photos.length > 0 || product.hasBack) && (
           <div className="pdp-sides">
             {photos.map((p, i) => (
-              <button key={p.src} className="pdp-side pdp-thumb" aria-pressed={photoIdx === i} onClick={() => setPhotoIdx(i)} aria-label={`Show photo ${i + 1}`}>
+              <button key={p.src} className="pdp-side pdp-thumb" aria-pressed={photoIdx === i} onClick={() => setPhotoIdx(i)} aria-label={`Show ${photoLabel(p.scene)}`}>
                 <Image src={p.src} alt="" width={84} height={84} sizes="84px" />
               </button>
             ))}
-            {/* With photos, the drawn shirt only stays as the back view (photos show the front).
-                Without photos, it's the whole gallery: front and back thumbs for two-sided shirts. */}
-            {(product.hasBack ? (photos.length ? (["back"] as const) : (["front", "back"] as const)) : []).map((s) => (
+            {drawnSides.map((s) => (
               <button
                 key={s}
                 className="pdp-side"

@@ -112,6 +112,7 @@ Product pages show photos when they exist for the selected color, and the drawn 
 
 1. Download Printful's **flat-lay** mockup with a transparent background for each design and color.
 2. Save it to `mockups/` as `<product-slug>-<color>.png`, e.g. `duct-tape-mom-black-heather.png`. The color must be one the site sells.
-3. Run `node scripts/compose-mockups.mjs`.
+3. Optional: also save the **ghost** front view as `<product-slug>-<color>-ghost.png`, and for two-sided shirts the back view as `<product-slug>-<color>-back.png`.
+4. Run `node scripts/compose-mockups.mjs`.
 
-The script puts each shirt on every backdrop in `scenes/`: `studio.png` is the plain main image, and the rest are lifestyle scenes. It writes web copies to `public/products/<slug>/<shade>/` and lists them in `lib/photos.json`.
+The script puts each flat-lay on every backdrop in `scenes/`: `studio.png` is the plain main image, and the rest are lifestyle scenes. Ghost and back views go on the studio backdrop only, without a shadow. Product pages show them in this order: studio, ghost, back, lifestyle. A two-sided shirt without a back photo still shows the drawn back. The script writes web copies to `public/products/<slug>/<shade>/` and lists them in `lib/photos.json`.
