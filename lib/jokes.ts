@@ -149,11 +149,11 @@ export const jokes: Joke[] = [
   { setup: "Why did the cyclist keep a cactus on her handlebars?", punchline: "For when she needed a pick-me-up." },
   { setup: "What's an astronaut's favorite part of a computer?", punchline: "The space bar." },
   { setup: "Why do bananas wear sunscreen?", punchline: "They peel." },
-  { setup: "What did the father buffalo say to his kids at bedtime?", punchline: "Bison. Again. Same joke. Every time." },
+  { setup: "What did the father buffalo say to his kids at bedtime?", punchline: "Bison." },
   { setup: "Why did the runner stop listening to music?", punchline: "She broke too many records." },
   { setup: "What do you call a guy lying on your doorstep?", punchline: "Matt." },
   { setup: "Why did the coffee taste like dirt?", punchline: "It was ground this morning." },
-  { setup: "What do you call it when a dad trips over nothing?", punchline: "A dad-venture. Wobbly, but strong." },
+  { setup: "What do you call it when a dad trips over nothing?", punchline: "A dad-venture." },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
