@@ -11,19 +11,29 @@
       "studio"
     ],
     "WBK": [
-      "ghost"
+      "ghost",
+      "dock",
+      "studio"
     ],
     "WDG": [
-      "ghost"
+      "ghost",
+      "dock",
+      "studio"
     ],
     "WFG": [
-      "ghost"
+      "ghost",
+      "dock",
+      "studio"
     ],
     "WDT": [
-      "ghost"
+      "ghost",
+      "dock",
+      "studio"
     ],
     "WNV": [
-      "ghost"
+      "ghost",
+      "dock",
+      "studio"
     ],
     "HDT": [
       "ghost",
@@ -36,6 +46,36 @@
       "studio"
     ],
     "HNV": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CBK": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CBJ": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CBR": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CMS": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CPP": [
+      "ghost",
+      "dock",
+      "studio"
+    ],
+    "CTN": [
       "ghost",
       "dock",
       "studio"
