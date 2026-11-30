@@ -183,6 +183,21 @@ export const jokes: Joke[] = [
   { setup: "I saw a beaver movie last night.", punchline: "Best dam movie I've ever seen." },
   { setup: "Time flies like an arrow.", punchline: "Fruit flies like a banana." },
   { setup: "Nature is so resourceful.", punchline: "It can make dew with just water." },
+  { setup: "Why did I name my printer Bob Marley?", punchline: "It's always jammin'." },
+  { setup: "What's a cat's favorite TV show?", punchline: "Claw & Order." },
+  { setup: "What does Moses's wife's apron say?", punchline: "The Hostess with the Moses-t." },
+  { setup: "What do you call a priest who graduated from law school?", punchline: "A father-in-law." },
+  { setup: "What do you call a naughty lamb dressed as a skeleton?", punchline: "Baaad to the bone." },
+  { setup: "What's blue and not very heavy?", punchline: "Light blue." },
+  { setup: "Two sausages are in a pan. One says, \"It's hot in here.\"", punchline: "The other says, \"Wow, a talking sausage!\"" },
+  { setup: "I used to be addicted to the hokey pokey.", punchline: "Then I turned myself around." },
+  { setup: "What's blue and smells like red paint?", punchline: "Blue paint." },
+  { setup: "What did Mario say when he broke up with Princess Peach?", punchline: "It's not you, it's-a me." },
+  { setup: "I went on a date with a woman who works at the zoo.", punchline: "She's a keeper." },
+  { setup: "What do you call a sleepwalking nun?", punchline: "A roamin' Catholic." },
+  { setup: "What do you get when you rub two oranges together?", punchline: "Pulp friction." },
+  { setup: "I just found out I'm color blind.", punchline: "The news came out of the purple." },
+  { setup: "Did you know diarrhea is hereditary?", punchline: "It runs in your jeans." },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
