@@ -198,6 +198,8 @@ export const jokes: Joke[] = [
   { setup: "What do you get when you rub two oranges together?", punchline: "Pulp friction." },
   { setup: "I just found out I'm color blind.", punchline: "The news came out of the purple." },
   { setup: "Did you know diarrhea is hereditary?", punchline: "It runs in your jeans." },
+  { setup: "What do cows do for fun?", punchline: "Go to the moooovies." },
+  { setup: "Where do sheep go on vacation?", punchline: "The Baaahamas." },
 ];
 
 /** Today's joke, by the date in Eastern time, so it changes once a day at midnight. */
